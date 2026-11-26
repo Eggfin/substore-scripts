@@ -36,7 +36,7 @@
 | 💱 交易所 | 加密货币交易所 | DIRECT |
 | 🤖 AI服务 | Gemini、Copilot、Muse / Meta AI 等 | `Host-V-美国`（存在时） |
 | 🟢 OpenAI | ChatGPT / OpenAI | `Host-V-美国`（存在时） |
-| ST | Claude / Anthropic 及相关分流 | 依次为 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。全部缺失时 `REJECT` |
+| ST | `anthropic.com` 及其子域名 | 依次为 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
 | 🍎 苹果服务 | Apple 服务 | DIRECT |
@@ -50,7 +50,7 @@
 - ST 为手动 `select` 组，按顺序列出订阅中存在的 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。组内无自动切换、DIRECT 或主策略组。
 - 默认选首个存在的白名单节点；三个名称都不存在时输出 `proxies: [REJECT]`、`default-selected: REJECT`，避免空组被 Stash 视为 DIRECT。`empty-fallback: REJECT` 仍作为 Mihomo 的附加保护。
 - 订阅生成时，缺失的候选会被略过。`select` 在节点连接失败时不会自动切换。`profile.store-selected` 可能保留客户端选择，请更新配置后确认实际选项并重新建立连接。
-- 原有 ST 规则和其他分组不变；节点同名内容变化、实际公网出口 IP、VPN 系统级 Kill Switch 及未命中 ST 的流量仍未受此脚本保障。
+- 节点同名内容变化、实际公网出口 IP、VPN 系统级 Kill Switch 及未命中 ST 的流量仍未受此脚本保障。
 
 其他分组的候选节点限制（均保留 `🚀 节点选择`）：
 
@@ -72,32 +72,23 @@
 - 主策略组优先把存在的 `Host-V-美国` 放在候选首位并配置 `default-selected`；如不存在，则仍保留原订阅首节点。无自动选择、测速或故障切换。已有客户端保存的选择优先，更新订阅不一定立即切换节点。
 - 偶发卡顿可通过连接日志核对具体域名的命中规则及代理链。
 
-## Cloudflare 检测与 ST 同出口
-
-- 将常用 Cloudflare 官方 trace / 出口检测目标 `1.1.1.1/32`、`one.one.one.one`、`cloudflare.com` 和 `www.cloudflare.com` 精确指向 `ST`，使这些请求使用 ST 当前选中的节点。
-- 只匹配列出的 IP 和主机，不覆盖整个 Cloudflare CDN、IP 段、ASN 或接入 Cloudflare 的第三方站点。Mihomo 不能仅凭域名分流规则区分同一主机下的 `/cdn-cgi/trace` 路径，因此列出的主机名的其他请求也会走 ST。
-- `ip.net.coffee/claude` 使用 Cloudflare trace 检测，但公开页面未确认其实际请求主机。更新订阅后在 Clash Verge「连接」里查看检测请求的目标和命中规则；如使用其他目标，需按日志精确补充。尚未做客户端出口实测。
-
 ## 分流顺序
 
 规则从上到下匹配，命中即停止：
 
 1. 本地和局域网地址直连
 2. 汽水音乐直连
-3. 指定 Cloudflare 检测 IP / 主机走 ST
-4. Claude / Anthropic 走 ST，包括遥测、客服组件、NTP 域名和 IP / ASN 兜底
-5. OpenAI / ChatGPT（独立走 🟢 OpenAI，包含 OpenAI 远程规则集）
-6. 其他 AI 服务，以及 Muse / Meta AI
-7. 加密货币交易所
-8. Apple
-9. 广告拦截
-10. GitHub、YouTube、Telegram
-11. `.cn` 域名、CN 规则集及已知的中国大陆 IP 直连
-12. `Foreign` 命中的国外域名走 🚀 节点选择
-13. 剩余域名解析后命中中国大陆 IP 则直连
-14. 其余流量走 🐟 漏网之鱼
-
-ST 的 Datadog、Sentry、Sift 关键词和 NTP 分类也会匹配其他应用的相关流量。NTP 流量走代理需要所选节点支持 UDP。
+3. `anthropic.com` 及其子域名走 ST
+4. OpenAI / ChatGPT（独立走 🟢 OpenAI，包含 OpenAI 远程规则集）
+5. 其他 AI 服务，以及 Muse / Meta AI
+6. 加密货币交易所
+7. Apple
+8. 广告拦截
+9. GitHub、YouTube、Telegram
+10. `.cn` 域名、CN 规则集及已知的中国大陆 IP 直连
+11. `Foreign` 命中的国外域名走 🚀 节点选择
+12. 剩余域名解析后命中中国大陆 IP 则直连
+13. 其余流量走 🐟 漏网之鱼
 
 新增规则时，要放在 `RULE-SET,Foreign` 和 `MATCH` 之前，否则可能先被通用规则命中。
 
