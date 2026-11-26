@@ -58,11 +58,11 @@ const aiWhitelist = [
   "Host-H",
   "Host-V-家宽",
   "Digital-V-洛杉矶",
-  "Digital-H-洛杉矶"
+  "Digital-H-洛杉矶",
+  PANSTAR_NODE
 ];
 const existingNodes = preferredNames => preferredNames.filter(name => names.includes(name));
-const aiServiceNodes = [...existingNodes([...aiWhitelist, PANSTAR_NODE]), G.main];
-const openAiNodes = [...existingNodes(aiWhitelist), G.main];
+const aiNodes = [...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
 const mediaExcluded = new Set([AI_NODE, "Host-H", "Host-V-家宽"]);
@@ -106,13 +106,13 @@ config["proxy-groups"] = [
     name: G.ai,
     type: "select",
     "default-selected": AI_NODE,
-    proxies: aiServiceNodes
+    proxies: aiNodes
   },
   {
     name: G.openai,
     type: "select",
     "default-selected": AI_NODE,
-    proxies: openAiNodes
+    proxies: aiNodes
   },
   {
     name: G.claude,
