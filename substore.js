@@ -58,7 +58,7 @@ const aiWhitelist = [
   "Host-H",
   "Host-V-家宽",
   "Digital-V-洛杉矶",
-  "Digital-H"
+  "Digital-H-洛杉矶"
 ];
 const existingNodes = preferredNames => preferredNames.filter(name => names.includes(name));
 const aiServiceNodes = [...existingNodes([...aiWhitelist, PANSTAR_NODE]), G.main];
@@ -341,15 +341,18 @@ config.rules = [
   `RULE-SET,Telegram,${G.telegram}`,
   `RULE-SET,TelegramIP,${G.telegram},no-resolve`,
 
-  // I. 中国大陆直连：常见域名优先匹配；未识别域名允许解析 IP 后匹配 CNIP
+  // I. 中国大陆域名和已知 IP 直连，不为匹配 CNIP 主动解析域名
   "DOMAIN-SUFFIX,cn,DIRECT",
   `RULE-SET,CN,DIRECT`,
-  `RULE-SET,CNIP,DIRECT`,
+  `RULE-SET,CNIP,DIRECT,no-resolve`,
 
-  // J. 国外域名
+  // J. 已识别的国外域名先按域名分流
   `RULE-SET,Foreign,${G.main}`,
 
-  // K. 未匹配的流量
+  // K. 剩余域名可解析 IP，命中中国大陆地址则直连
+  `RULE-SET,CNIP,DIRECT`,
+
+  // L. 未匹配的流量
   `MATCH,${G.final}`
 ];
 
