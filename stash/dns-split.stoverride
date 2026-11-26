@@ -1,0 +1,20 @@
+name: 国内外 DNS 分流
+desc: 国内域名用阿里 DoH，其他域名用 Cloudflare DoH。需要 Stash iOS 3.6+ 及 🚀 节点选择策略组。
+
+dns:
+  follow-rule: true
+  default-nameserver: #!replace
+    - https://223.5.5.5/dns-query
+  proxy-server-nameserver: #!replace
+    - https://223.5.5.5/dns-query
+  nameserver: #!replace
+    - https://1.1.1.1/dns-query
+  fallback: #!replace
+    []
+  nameserver-policy: #!replace
+    '+.cn': https://223.5.5.5/dns-query
+    'geosite:cn': https://223.5.5.5/dns-query
+
+rules:
+  - 'IP-CIDR,223.5.5.5/32,DIRECT,no-resolve'
+  - 'IP-CIDR,1.1.1.1/32,🚀 节点选择,no-resolve'
