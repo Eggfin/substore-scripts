@@ -89,7 +89,23 @@ config.profile = {
   "store-selected": true
 };
 
-// 保留客户端现有 DNS、TUN 和监听端口设置
+// Mihomo 和 Stash 使用不同的开关让 DoH 连接遵循分流规则。
+const domesticDoh = "https://223.5.5.5/dns-query";
+config.dns = {
+  enable: true,
+  "enhanced-mode": "fake-ip",
+  "respect-rules": true,
+  "follow-rule": true,
+  "default-nameserver": [domesticDoh],
+  "proxy-server-nameserver": [domesticDoh],
+  nameserver: ["https://1.1.1.1/dns-query"],
+  "nameserver-policy": {
+    "+.cn": domesticDoh,
+    "rule-set:CN": domesticDoh
+  }
+};
+
+// TUN 和监听端口由客户端控制。
 config["proxy-groups"] = [
   {
     name: G.main,
@@ -211,6 +227,10 @@ const suffix = (domains, target) =>
   domains.map(d => `DOMAIN-SUFFIX,${d},${target}`);
 
 config.rules = [
+  // DoH 连接按上游 IP 分流。
+  "IP-CIDR,223.5.5.5/32,DIRECT,no-resolve",
+  `IP-CIDR,1.1.1.1/32,${G.main},no-resolve`,
+
   // A. 局域网和本地地址直连
   "DOMAIN-SUFFIX,localhost,DIRECT",
   "DOMAIN-SUFFIX,local,DIRECT",

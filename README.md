@@ -1,6 +1,6 @@
 # substore-scripts
 
-个人使用的 Sub-Store 脚本，把节点订阅转换成带分流规则的 Mihomo 配置，配合 Clash Verge 使用。
+个人使用的 Sub-Store 脚本，生成 Clash Verge（Mihomo）和 Stash iOS 3.6+ 可共用的订阅配置。
 
 > 这是公开仓库。**不要提交节点地址、密码、UUID、令牌或订阅链接。** 节点信息由脚本运行时从 Sub-Store 读取，不写在这里。
 
@@ -22,7 +22,10 @@
 
 3. 打开「关闭缓存」，然后保存文件。
 4. 预览输出，确认分组和规则符合预期。
-5. 在 Clash Verge 中更新订阅。
+5. 在 Clash Verge 和 Stash 中更新同一个 Sub-Store 文件订阅。确认新配置有 `dns.nameserver-policy` 后，关闭 Clash Verge 的本机 DNS 覆写，并在 Stash 中关闭单独的「国内外 DNS 分流」覆写。
+6. 连接并使用规则模式，在 `🚀 节点选择` 中选择代理节点。用 DNS 测试页验证国外域名的解析出口，再打开一个国内站点检查连接。
+
+订阅配置让 `.cn` 和规则集 `CN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。代理节点域名使用独立的阿里 DoH 解析。
 
 运行 Sub-Store 的服务器需要能访问 `raw.githubusercontent.com`。
 
@@ -74,7 +77,7 @@
 
 ## 分流顺序
 
-规则从上到下匹配，命中即停止：
+规则从上到下匹配，命中即停止。两条 DoH 上游 IP 规则优先匹配，然后依次处理：
 
 1. 本地和局域网地址直连
 2. 汽水音乐直连
