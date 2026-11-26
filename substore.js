@@ -49,6 +49,7 @@ const names = nodes.map(n => n.name);
 
 // AI / OpenAI 仅显示指定白名单内现有节点，移除日本节点，另保留「节点选择」
 const AI_NODE = "Host-V-美国";
+const PANSTAR_NODE = "Panstar-V-洛杉矶";
 // 主策略组始终手动选择；仅控制无历史选择时的初始项和回退顺序
 const mainDefault = names.includes(AI_NODE) ? AI_NODE : names[0];
 const mainNodes = [mainDefault, ...names.filter(name => name !== mainDefault), "DIRECT"];
@@ -59,10 +60,9 @@ const aiWhitelist = [
   "Digital-V-洛杉矶",
   "Digital-H"
 ];
-const aiNodes = [
-  ...aiWhitelist.filter(name => names.includes(name)),
-  G.main
-];
+const existingNodes = preferredNames => preferredNames.filter(name => names.includes(name));
+const aiServiceNodes = [...existingNodes([...aiWhitelist, PANSTAR_NODE]), G.main];
+const openAiNodes = [...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
 const mediaExcluded = new Set([AI_NODE, "Host-H", "Host-V-家宽"]);
@@ -76,8 +76,8 @@ const hkPattern = /香港|hong[ _-]*kong|(?:^|[ _-])hkg?(?=[0-9]|$|[ _-])/i;
 const hkNodes = names.filter(name => hkPattern.test(name));
 
 // ST 仅允许白名单内存在的节点；全部缺失时显式拒绝，避免空组回退 DIRECT
-const ST_WHITELIST = ["Host-V-美国", "Host-V-家宽"];
-const availableStNodes = ST_WHITELIST.filter(name => names.includes(name));
+const ST_WHITELIST = [AI_NODE, "Host-V-家宽", PANSTAR_NODE];
+const availableStNodes = existingNodes(ST_WHITELIST);
 const stNodes = availableStNodes.length ? availableStNodes : ["REJECT"];
 
 config.mode = "rule";
@@ -106,13 +106,13 @@ config["proxy-groups"] = [
     name: G.ai,
     type: "select",
     "default-selected": AI_NODE,
-    proxies: aiNodes
+    proxies: aiServiceNodes
   },
   {
     name: G.openai,
     type: "select",
     "default-selected": AI_NODE,
-    proxies: aiNodes
+    proxies: openAiNodes
   },
   {
     name: G.claude,

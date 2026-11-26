@@ -36,7 +36,7 @@
 | 💱 交易所 | 加密货币交易所 | DIRECT |
 | 🤖 AI服务 | Gemini、Copilot、Muse / Meta AI 等 | `Host-V-美国`（存在时） |
 | 🟢 OpenAI | ChatGPT / OpenAI | `Host-V-美国`（存在时） |
-| ST | Claude / Anthropic 及相关分流 | `Host-V-美国` 优先，其次 `Host-V-家宽`；都缺失时 `REJECT` |
+| ST | Claude / Anthropic 及相关分流 | 依次为 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
 | 🍎 苹果服务 | Apple 服务 | DIRECT |
@@ -45,23 +45,23 @@
 
 主策略组 `🚀 节点选择` 现在也优先使用现有的 `Host-V-美国` 作为初始节点，并将其放在候选列表首位；若该节点不存在，退回订阅中的第一个现有节点。此逻辑不进行测速、不自动切换，不能保证节点最快。AI服务、OpenAI 仍显式设置 `default-selected: Host-V-美国`，美国节点存在时也位于各自候选列表首位。`profile.store-selected: true` 保留客户端以前的选择；更新订阅不表示一定覆盖已有选择，需要在「代理」页确认。
 
-### ST 节点选择与阻断（2026-11-12）
+### ST 节点选择与阻断
 
-- ST 为手动 `select` 组，按顺序列出订阅中存在的 `Host-V-美国`、`Host-V-家宽`；不包含 `Host-H`、自动选择、DIRECT 或主策略组。
-- 默认选首个存在的白名单节点；两个名称都不存在时输出 `proxies: [REJECT]`、`default-selected: REJECT`，避免空组被 Stash 视为 DIRECT。`empty-fallback: REJECT` 仍作为 Mihomo 的附加保护。
-- 新增第二个候选意味着不再保证唯一节点或唯一出口。订阅生成时若美国节点缺失、家宽存在，默认候选会变为家宽；`select` 不是自动故障切换，节点连接失败不会自动切换。`profile.store-selected` 可能保留客户端选择，请更新配置后确认实际选项并重新建立连接。
+- ST 为手动 `select` 组，按顺序列出订阅中存在的 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。组内无自动切换、DIRECT 或主策略组。
+- 默认选首个存在的白名单节点；三个名称都不存在时输出 `proxies: [REJECT]`、`default-selected: REJECT`，避免空组被 Stash 视为 DIRECT。`empty-fallback: REJECT` 仍作为 Mihomo 的附加保护。
+- 订阅生成时，缺失的候选会被略过。`select` 在节点连接失败时不会自动切换。`profile.store-selected` 可能保留客户端选择，请更新配置后确认实际选项并重新建立连接。
 - 原有 ST 规则和其他分组不变；节点同名内容变化、实际公网出口 IP、VPN 系统级 Kill Switch 及未命中 ST 的流量仍未受此脚本保障。
 
 其他分组的候选节点限制（均保留 `🚀 节点选择`）：
 
-- `🤖 AI服务`、`🟢 OpenAI`：按顺序只列出 `Host-V-美国`、`Host-H`、`Host-V-家宽`、`Digital-V-洛杉矶`、`Digital-H`，最后保留 `🚀 节点选择`；订阅里不存在的节点自动略过。`NBcloud-V-日本`、`NBcloud-H-日本` 已从两组直接选项中移除，但不从订阅或其他分组删除。
+- `🤖 AI服务`、`🟢 OpenAI`：按顺序只列出 `Host-V-美国`、`Host-H`、`Host-V-家宽`、`Digital-V-洛杉矶`、`Digital-H`。`🤖 AI服务` 还列出 `Panstar-V-洛杉矶`。两组都保留 `🚀 节点选择`，订阅里不存在的节点自动略过。`NBcloud-V-日本`、`NBcloud-H-日本` 已从两组直接选项中移除，但不从订阅或其他分组删除。
 - `✈️ Telegram`、`📺 YouTube`：保留 `🚀 节点选择`，并显示其他节点，但不直接列出名称精确匹配 `Host-V-美国`、`Host-H`、`Host-V-家宽` 的节点；不再提供自动选择入口。
 - `💱 交易所`：保留 `DIRECT`（首选）、`🚀 节点选择` 和订阅中名称含“香港”、Hong Kong、HongKong 或 HK/HKG 地区标记的节点；其他节点不直接出现在该组。若当前订阅无香港节点，则仅保留前两个选项。
 - 注意：`🚀 节点选择` 仍是间接入口，包含全部现有节点，可能选到不在某组直接列表中的日本或 Host 节点。以上限制不是对实际出口的完全隔离。
 
 ### 已知边界
 
-- AI服务 / OpenAI 在美国节点缺失时，脚本会从候选中略过它，但 `default-selected` 仍写 `Host-V-美国`；Mihomo 文档说明，默认节点不存在时选择组内首个候选，客户端已有选择也需确认。AI / OpenAI 按白名单顺序保留现有节点，只有五个白名单节点全部缺失时才仅剩 `🚀 节点选择`。**ST 只在两个白名单节点都缺失时选择 `REJECT`**。
+- AI服务 / OpenAI 在美国节点缺失时，脚本会从候选中略过它，但 `default-selected` 仍写 `Host-V-美国`；Mihomo 文档说明，默认节点不存在时选择组内首个候选，客户端已有选择也需确认。AI / OpenAI 按白名单顺序保留现有节点，各自的白名单节点全部缺失时仅剩 `🚀 节点选择`。**ST 在三个白名单节点全部缺失时选择 `REJECT`**。
 - 节点去重发生在媒体组排除之前。同名 Host 节点被改名为 `Host-H #2` 等名称后，不再精确匹配排除名单，可能出现在 Telegram / YouTube 的直接选项中。此边界暂未修改。
 
 ## 国内 App 访问与主策略组优化（2026-11-16）
@@ -113,7 +113,7 @@ ST 的 Datadog、Sentry、Sift 关键词和 NTP 分类也会匹配其他应用�
 1. 修改 `substore.js`，同步更新 README 和 [更新记录](CHANGELOG.md)，测试后再推送到 `main`。
 2. 等几分钟，让 GitHub Raw 链接更新。
 3. 在 Sub-Store 重新生成或预览文件，再在 Clash Verge 中更新订阅并确认当前启用的配置。
-4. 在「代理」页检查分组及当前节点；确认 ST 仅包含订阅中存在的 `Host-V-美国`、`Host-V-家宽`（都缺失时 `REJECT`），没有其他候选与 `DIRECT`；必要时重新手动选择正确选项。
+4. 在「代理」页检查分组及当前节点；确认 ST 仅包含订阅中存在的 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`（全部缺失时 `REJECT`）；必要时重新手动选择正确选项。
 5. 断开并重新建立需要验证的连接，再查看命中规则和实际代理链。
 
 ## 最近验证范围
