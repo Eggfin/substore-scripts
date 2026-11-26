@@ -36,7 +36,7 @@
 | 💱 交易所 | 加密货币交易所 | DIRECT |
 | 🤖 AI服务 | Gemini、Copilot、Muse / Meta AI 等 | `Host-V-美国`（存在时） |
 | 🟢 OpenAI | ChatGPT / OpenAI | `Host-V-美国`（存在时） |
-| ST | `anthropic.com` 及其子域名 | 依次为 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。全部缺失时 `REJECT` |
+| ST | `anthropic.com` 和 Claude 自有域名及其子域名 | 依次为 `Host-V-美国`、`Host-V-家宽`、`Panstar-V-洛杉矶`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
 | 🍎 苹果服务 | Apple 服务 | DIRECT |
@@ -78,7 +78,7 @@
 
 1. 本地和局域网地址直连
 2. 汽水音乐直连
-3. `anthropic.com` 及其子域名走 ST
+3. `anthropic.com` 和 Claude 自有域名及其子域名走 ST
 4. OpenAI / ChatGPT（独立走 🟢 OpenAI，包含 OpenAI 远程规则集）
 5. 其他 AI 服务，以及 Muse / Meta AI
 6. 加密货币交易所

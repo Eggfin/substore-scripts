@@ -227,8 +227,24 @@ config.rules = [
   "DOMAIN-SUFFIX,qishui.com,DIRECT",
   "DOMAIN,qishui.douyin.com,DIRECT",
 
-  // C. Anthropic → ST
-  `DOMAIN-SUFFIX,anthropic.com,${G.st}`,
+  // C. Anthropic / Claude → ST
+  ...suffix([
+    "anthropic.com",
+    "claude.ai",
+    "claude.com",
+    "clau.de",
+    "claude.app",
+    "claude.dev",
+    "claude.new",
+    "claude.site",
+    "chatbotclaude.com",
+    "claudeacademy.com",
+    "claudemcpclient.com",
+    "claudemcpcontent.com",
+    "claudepages.dev",
+    "claudestudio.com",
+    "claudeusercontent.com"
+  ], G.st),
 
   // D. OpenAI：独立分组，优先于通用 AI 和兜底规则
   ...suffix([
