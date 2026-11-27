@@ -25,7 +25,7 @@
 5. 在 Clash Verge 和 Stash 中更新同一个 Sub-Store 文件订阅。确认新配置有 `dns.nameserver-policy` 后，关闭 Clash Verge 的本机 DNS 覆写，并在 Stash 中关闭单独的「国内外 DNS 分流」覆写。
 6. 连接并使用规则模式，在 `🚀 节点选择` 中选择代理节点。用 DNS 测试页验证国外域名的解析出口，再打开一个国内站点检查连接。
 
-订阅配置让 `.cn` 和规则集 `CN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。代理节点域名使用独立的阿里 DoH 解析。
+订阅配置让 `.cn`、规则集 `CN` 和 `AppleCN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。`AppleCN` 只用于 DNS，苹果流量的出口由「🍎 苹果服务」决定。代理节点域名使用独立的阿里 DoH 解析。
 
 运行 Sub-Store 的服务器需要能访问 `raw.githubusercontent.com`。
 

@@ -2,6 +2,8 @@
 
 ## 2026-11-27
 
+- 将 MetaCubeX 的 `apple-cn` 加入国内 DNS 策略，匹配的苹果域名通过直连阿里 DoH 解析。
+
 - 在订阅内生成 Clash Verge 和 Stash 共用的 DNS 分流。国内域名通过直连阿里 DoH 解析，其余常规域名通过主策略组访问 Cloudflare DoH。
 
 - 恢复 Claude 自有域名及其子域名走 `ST`，包括原先独立列出的域名和上游分类中的 Claude 域名。

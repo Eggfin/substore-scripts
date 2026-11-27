@@ -101,7 +101,8 @@ config.dns = {
   nameserver: ["https://1.1.1.1/dns-query"],
   "nameserver-policy": {
     "+.cn": domesticDoh,
-    "rule-set:CN": domesticDoh
+    "rule-set:CN": domesticDoh,
+    "rule-set:AppleCN": domesticDoh
   }
 };
 
@@ -205,6 +206,7 @@ config["rule-providers"] = {
   // 专项服务
   Crypto: classical("crypto", "Crypto"),
   Apple: classical("apple", "Apple"),
+  AppleCN: mrs("apple-cn", "geosite", "apple-cn"),
 
   // 通用分流
   Ads: mrs("ads", "geosite", "category-ads-all"),
