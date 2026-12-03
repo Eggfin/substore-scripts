@@ -29,7 +29,7 @@ const G = {
 
 // 节点名称去重
 const used = new Set([
-  "DIRECT", "REJECT", ...Object.values(G)
+  "DIRECT", "REJECT", "GLOBAL", ...Object.values(G)
 ]);
 
 for (const node of nodes) {
@@ -108,6 +108,12 @@ config.dns = {
 
 // TUN 和监听端口由客户端控制。
 config["proxy-groups"] = [
+  // GLOBAL 仅包含实际代理节点，不包含策略组或内置直连选项。
+  {
+    name: "GLOBAL",
+    type: "select",
+    proxies: [...names]
+  },
   {
     name: G.main,
     type: "select",
