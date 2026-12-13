@@ -2,7 +2,7 @@
 
 ## 2026-12-13
 
-- 在 `🛑 广告拦截`（`G.ads`）规则段显式补充常见手游第三方广告 SDK 域名（AppLovin、Mintegral / Rayjump、Unity Ads、Vungle、InMobi、AdSensor、Google Mobile Ads / App Measurement），优先于远程 `Ads` 规则集匹配。
+- 在 `🛑 广告拦截`（`G.ads`）规则段显式补充常见手游第三方广告 SDK 域名（AppLovin、Mintegral / `mtgglobals.com` / `mbridge.com` / Rayjump、Unity Ads、Vungle / Liftoff、ironSource、Chartboost、Pangle、InMobi、AdSensor、Google Mobile Ads / App Measurement）以及精确域名 `ads-cloud.rovio.com`，优先于远程 `Ads` 规则集匹配。
 
 ## 2026-11-27
 
