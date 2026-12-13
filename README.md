@@ -9,6 +9,7 @@
 | 文件 | 说明 |
 |---|---|
 | `substore.js` | Sub-Store 脚本：生成代理组、规则集和分流规则 |
+| [test/substore.test.cjs](test/substore.test.cjs) | Node.js 离线回归测试 |
 | [CHANGELOG.md](CHANGELOG.md) | 更新记录 |
 
 ## 在 Sub-Store 中使用
@@ -25,13 +26,13 @@
 5. 在 Clash Verge 和 Stash 中更新同一个 Sub-Store 文件订阅。确认新配置有 `dns.nameserver-policy` 后，关闭 Clash Verge 的本机 DNS 覆写，并在 Stash 中关闭单独的「国内外 DNS 分流」覆写。
 6. 连接并使用规则模式，在 `🚀 节点选择` 中选择代理节点。用 DNS 测试页验证国外域名的解析出口，再打开一个国内站点检查连接。
 
-订阅配置让 `.cn`、规则集 `CN` 和 `AppleCN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。`AppleCN` 只用于 DNS，苹果流量的出口由「🍎 苹果服务」决定。代理节点域名使用独立的阿里 DoH 解析。
+订阅配置让 `.cn`、规则集 `CN` 和 `AppleCN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。`AppleCN` 只用于 DNS。命中国内直连的苹果流量直接出站，命中 Apple 核心域名或完整集的流量由「🍎 苹果服务」决定。代理节点域名使用独立的阿里 DoH 解析。
 
 运行 Sub-Store 的服务器需要能访问 `raw.githubusercontent.com`。
 
 ## 代理组
 
-当前脚本生成 10 个代理组，已删除自动选择组及其测速配置。节点需要手动选择。
+脚本生成 10 个业务组和 1 个 GLOBAL 组，均手动选择。GLOBAL 在脚本中只列出实际节点，客户端可能另行展示内置选项。
 
 | 分组 | 用途 | 默认或首选项（无已保存选择时） |
 |---|---|---|
@@ -46,7 +47,7 @@
 | 🛑 广告拦截 | 广告域名 | REJECT |
 | 🐟 漏网之鱼 | 未匹配的流量 | 🚀 节点选择 |
 
-主策略组 `🚀 节点选择` 现在也优先使用现有的 `Host-V-美国` 作为初始节点，并将其放在候选列表首位；若该节点不存在，退回订阅中的第一个现有节点。此逻辑不进行测速、不自动切换，不能保证节点最快。AI服务、OpenAI 仍显式设置 `default-selected: Host-V-美国`，美国节点存在时也位于各自候选列表首位。`profile.store-selected: true` 保留客户端以前的选择；更新订阅不表示一定覆盖已有选择，需要在「代理」页确认。
+主策略组 `🚀 节点选择` 现在也优先使用现有的 `Host-V-美国` 作为初始节点，并将其放在候选列表首位；若该节点不存在，退回订阅中的第一个现有节点。此逻辑不进行测速、不自动切换，不能保证节点最快。AI服务、OpenAI 均默认选择各自列表中首个存在的候选，白名单节点全部缺失时使用 `🚀 节点选择`。`profile.store-selected: true` 保留客户端以前的选择；更新订阅不表示一定覆盖已有选择，需要在「代理」页确认。
 
 ### ST 节点选择与阻断
 
@@ -64,12 +65,11 @@
 
 ### 已知边界
 
-- AI服务 / OpenAI 在美国节点缺失时，脚本会从候选中略过它，但 `default-selected` 仍写 `Host-V-美国`；Mihomo 文档说明，默认节点不存在时选择组内首个候选，客户端已有选择也需确认。AI / OpenAI 按白名单顺序保留现有节点，各自的白名单节点全部缺失时仅剩 `🚀 节点选择`。**ST 在三个白名单节点全部缺失时选择 `REJECT`**。
 - 节点去重发生在媒体组排除之前。同名 Host 节点被改名为 `Host-H #2` 等名称后，不再精确匹配排除名单，可能出现在 Telegram / YouTube 的直接选项中。此边界暂未修改。
 
 ## 国内 App 访问与主策略组
 
-- 增加 `DOMAIN-SUFFIX,cn,DIRECT`，放在通用 CN 规则集前。专项 AI、交易所、Apple 等规则仍具有更高优先级。
+- 增加 `DOMAIN-SUFFIX,cn,DIRECT`，放在通用 CN 规则集前。专项 AI、交易所和 Apple 核心域名仍具有更高优先级，完整 Apple 集放在后面。
 - `Foreign` 前的 `RULE-SET,CNIP,DIRECT,no-resolve` 只使用已知的目标 IP，匹配时不主动解析域名。
 - `Foreign` 先分流已识别的国外域名。剩下的域名由 `RULE-SET,CNIP,DIRECT` 兜底，解析到中国大陆 IP 时直连，否则交给漏网之鱼。这个兜底仍可能触发 DNS 查询。
 - 主策略组优先把存在的 `Host-V-美国` 放在候选首位并配置 `default-selected`；如不存在，则仍保留原订阅首节点。无自动选择、测速或故障切换。已有客户端保存的选择优先，更新订阅不一定立即切换节点。
@@ -82,23 +82,27 @@
 1. 本地和局域网地址直连
 2. 汽水音乐直连
 3. `anthropic.com` 和 Claude 自有域名及其子域名走 ST
-4. OpenAI / ChatGPT（独立走 🟢 OpenAI，包含 OpenAI 远程规则集）
-5. 其他 AI 服务，以及 Muse / Meta AI
-6. 加密货币交易所
-7. Apple
-8. 广告拦截
-9. GitHub、YouTube、Telegram
-10. `.cn` 域名、CN 规则集及已知的中国大陆 IP 直连
-11. `Foreign` 命中的国外域名走 🚀 节点选择
-12. 剩余域名解析后命中中国大陆 IP 则直连
-13. 其余流量走 🐟 漏网之鱼
+4. 精确广告主机和共享统计脚本例外
+5. OpenAI / ChatGPT、其他 AI 服务、交易所
+6. Apple 核心域名（apple.com、icloud.com 及其子域名）
+7. 常规广告拦截、GitHub、YouTube、Telegram
+8. `.cn`、CN 和已知中国大陆 IP 直连
+9. 完整 Apple 规则集，随后匹配 Foreign
+10. 剩余域名经 CNIP 解析兜底，最后交给漏网之鱼
 
 新增规则时，要放在 `RULE-SET,Foreign` 和 `MATCH` 之前，否则可能先被通用规则命中。
+
+### 哪些规则刻意保留
+
+- 手写 OpenAI 核心域名、汽水音乐、手游广告和 Bitget 例外，保留它们的优先级或远程集缺失时的覆盖。前置精准广告规则只匹配列出的主机，并跟随广告组选项。没有整体提前 Ads。共享统计脚本 `static.cloudflareinsights.com` 跟随主组。Stripe、Sentry、登录与支付域名未额外改道。
+- [Apple 上游说明](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Apple/README.md) 区分拆分版与完整版。完整集使用 `Apple_Classical.yaml` 和独立缓存。核心域名仍优先走苹果组，其他苹果域名在国内规则后匹配。此前进主组或漏网之鱼的海外 Apple 服务可能改走苹果组。苹果组默认 DIRECT，已有选择可覆盖它。
+- Gemini 规则集负责 `gemini.google.com` 和 `generativelanguage.googleapis.com`。Crypto 负责 Binance、Bybit、OKX、OKEx、Coinbase 和 Kraken。若这两个远程集失效或上游删改相应条目，相关域名可能落入后续规则。更新订阅后应核对实际命中。
+- 两个 CNIP 匹配共享一个下载文件。第一个不触发解析，第二个为剩余域名兜底。DNS 的 `respect-rules` 和 `follow-rule` 分别适配 Mihomo 和 Stash。
 
 ## 常见修改
 
 - **加 AI 域名：** OpenAI 域名加在 `config.rules` 的 D 段 OpenAI 列表，其他 AI 域名加在后面的「Gemini / 其他 AI」列表。
-- **换 AI / OpenAI 默认节点：** 修改 `AI_NODE`。它只控制 AI服务 / OpenAI 的默认值与白名单首项。
+- **换 AI / OpenAI 默认节点：** 调整 `aiWhitelist` 的顺序。只改该列表即可，不要为此改共享节点名称常量或 ST 白名单。
 - **调整 ST 候选节点：** 修改 `ST_WHITELIST`，并确认订阅中名称精确匹配。全部缺失时 ST 使用 `REJECT`，不会从其他组自动挑选。
 - **新增分组：** 在 `G` 中加分组名，在 `config["proxy-groups"]` 中加分组，再把规则指向它。
 
@@ -111,6 +115,10 @@
 5. 断开并重新建立需要验证的连接，再查看命中规则和实际代理链。
 
 ## 最近验证范围
+
+运行 `node --check substore.js` 和 `node --test test/substore.test.cjs`。测试用 JSON 模拟 Sub-Store 的配置读写，覆盖 8 种 ST 候选组合、重名、空输入、AI 默认值、规则顺序及资源引用。测试不会读取真实订阅，也不会自动下载远程规则集。上线前仍需核对远程资源及客户端实际分流。
+
+### 历史版本验证
 
 2026-11-09 历史版本 ST 第一阶段 Fail-Closed 修改（唯一节点行为已于 2026-11-12 调整）：105 组模拟节点输入（含目标缺失、重名、无节点及混合随机用例），共 1,051 项断言通过；验证 ST 的唯一候选、缺失时 `REJECT`、`default-selected`、`empty-fallback`、其余分组与规则集/规则完全一致。使用 JavaScript + JSON 桥接模拟 Sub-Store YAML 接口，**尚未在 Stash/Mihomo 客户端、实际节点断连或真实出口 IP 环境验证**。
 

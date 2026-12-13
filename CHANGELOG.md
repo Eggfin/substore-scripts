@@ -2,6 +2,10 @@
 
 ## 2026-12-13
 
+- 优先将 7 个具体广告和统计主机交给广告组，将 `static.cloudflareinsights.com` 交给主组。保留普通 Ads 的原有顺序。
+- 使用 Apple_Classical 完整规则集和新缓存路径，在国内直连之后、Foreign 之前匹配。保留 apple.com、icloud.com 的前置分流。
+- 删除由 Gemini 和 Crypto 覆盖的 9 条手写规则，新增 8 条精准例外。生成规则数从 107 条变为 106 条，规则提供者仍为 14 个。远程集失效时，删除的 9 条不再有本地兜底。
+- 修复 AI 与 OpenAI 缺少首选节点时的默认值，复用相同的分组结构，保留独立选择。加入离线回归测试。ST 白名单、缺失时的 REJECT、DNS 策略均保持不变。
 - 在 `🛑 广告拦截`（`G.ads`）规则段显式补充常见手游第三方广告 SDK 域名（AppLovin、Mintegral / `mtgglobals.com` / `mbridge.com` / Rayjump、Unity Ads、Vungle / Liftoff、ironSource、Chartboost、Pangle、InMobi、AdSensor、Google Mobile Ads / App Measurement）以及精确域名 `ads-cloud.rovio.com`，优先于远程 `Ads` 规则集匹配。
 
 ## 2026-11-27

@@ -1,5 +1,4 @@
-// Sub-Store → Mihomo 高级分流 v2
-// 节点来自 all-vps；适用于 Clash Verge
+// Sub-Store → Mihomo / Stash 共用分流
 
 const config = ProxyUtils.yaml.safeLoad(
   $content ?? $files[0]
@@ -48,15 +47,16 @@ for (const node of nodes) {
 const names = nodes.map(n => n.name);
 
 // AI / OpenAI 仅显示指定白名单内现有节点，移除日本节点，另保留「节点选择」
-const AI_NODE = "Host-V-美国";
+const HOST_US = "Host-V-美国";
+const HOST_HOME = "Host-V-家宽";
 const PANSTAR_NODE = "Panstar-V-洛杉矶";
 // 主策略组始终手动选择；仅控制无历史选择时的初始项和回退顺序
-const mainDefault = names.includes(AI_NODE) ? AI_NODE : names[0];
+const mainDefault = names.includes(HOST_US) ? HOST_US : names[0];
 const mainNodes = [mainDefault, ...names.filter(name => name !== mainDefault), "DIRECT"];
 const aiWhitelist = [
-  AI_NODE,
+  HOST_US,
   "Host-H",
-  "Host-V-家宽",
+  HOST_HOME,
   "Digital-V-洛杉矶",
   "Digital-H-洛杉矶",
   PANSTAR_NODE
@@ -65,7 +65,7 @@ const existingNodes = preferredNames => preferredNames.filter(name => names.incl
 const aiNodes = [...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
-const mediaExcluded = new Set([AI_NODE, "Host-H", "Host-V-家宽"]);
+const mediaExcluded = new Set([HOST_US, "Host-H", HOST_HOME]);
 const mediaNodes = [
   G.main,
   ...names.filter(name => !mediaExcluded.has(name))
@@ -76,7 +76,7 @@ const hkPattern = /香港|hong[ _-]*kong|(?:^|[ _-])hkg?(?=[0-9]|$|[ _-])/i;
 const hkNodes = names.filter(name => hkPattern.test(name));
 
 // ST 仅允许白名单内存在的节点；全部缺失时显式拒绝，避免空组回退 DIRECT
-const ST_WHITELIST = [AI_NODE, "Host-V-家宽", PANSTAR_NODE];
+const ST_WHITELIST = [HOST_US, HOST_HOME, PANSTAR_NODE];
 const availableStNodes = existingNodes(ST_WHITELIST);
 const stNodes = availableStNodes.length ? availableStNodes : ["REJECT"];
 
@@ -125,18 +125,12 @@ config["proxy-groups"] = [
     type: "select",
     proxies: ["DIRECT", G.main, ...hkNodes]
   },
-  {
-    name: G.ai,
+  ...[G.ai, G.openai].map(name => ({
+    name,
     type: "select",
-    "default-selected": AI_NODE,
+    "default-selected": aiNodes[0],
     proxies: aiNodes
-  },
-  {
-    name: G.openai,
-    type: "select",
-    "default-selected": AI_NODE,
-    proxies: aiNodes
-  },
+  })),
   {
     name: G.st,
     type: "select",
@@ -144,16 +138,11 @@ config["proxy-groups"] = [
     "empty-fallback": "REJECT",
     proxies: stNodes
   },
-  {
-    name: G.telegram,
+  ...[G.telegram, G.youtube].map(name => ({
+    name,
     type: "select",
     proxies: mediaNodes
-  },
-  {
-    name: G.youtube,
-    type: "select",
-    proxies: mediaNodes
-  },
+  })),
   {
     name: G.apple,
     type: "select",
@@ -191,12 +180,12 @@ function mrs(name, category, file, behavior = "domain") {
   };
 }
 
-function classical(name, category) {
+function classical(name, category, file = category) {
   return {
     type: "http",
     behavior: "classical",
     format: "yaml",
-    url: bm + category + "/" + category + ".yaml",
+    url: bm + category + "/" + file + ".yaml",
     path: "./ruleset/v2-" + name + ".yaml",
     interval: 86400,
     proxy: G.main
@@ -211,7 +200,8 @@ config["rule-providers"] = {
 
   // 专项服务
   Crypto: classical("crypto", "Crypto"),
-  Apple: classical("apple", "Apple"),
+  // Apple.yaml 只有拆分后的非域名部分。完整集使用独立缓存，避免沿用旧文件。
+  Apple: classical("apple-classical", "Apple", "Apple_Classical"),
   AppleCN: mrs("apple-cn", "geosite", "apple-cn"),
 
   // 通用分流
@@ -233,6 +223,8 @@ config["rule-providers"] = {
 
 const suffix = (domains, target) =>
   domains.map(d => `DOMAIN-SUFFIX,${d},${target}`);
+const exact = (domains, target) =>
+  domains.map(d => `DOMAIN,${d},${target}`);
 
 config.rules = [
   // DoH 连接按上游 IP 分流。
@@ -274,7 +266,20 @@ config.rules = [
     "claudeusercontent.com"
   ], G.st),
 
-  // D. OpenAI：独立分组，优先于通用 AI 和兜底规则
+  // 精确例外优先于服务大类。保留广告组开关，不扩大到整个父域名。
+  ...exact([
+    "pixel.facebook.com",
+    "analytics.facebook.com",
+    "advertising.apple.com",
+    "api-adservices.apple.com",
+    "iad.apple.com",
+    "iadsdk.apple.com",
+    "browser-intake-datadoghq.com"
+  ], G.ads),
+  // 共享的 Cloudflare 统计脚本不跟随 OpenAI / Copilot 专组。
+  `DOMAIN,static.cloudflareinsights.com,${G.main}`,
+
+  // D. 核心域名显式保留，避免 OpenAI 远程集缺失时落入其他组。
   ...suffix([
     "openai.com",
     "chatgpt.com",
@@ -302,38 +307,30 @@ config.rules = [
     "facebook.com",
     "fbcdn.net"
   ], G.ai),
-  "DOMAIN,gemini.google.com," + G.ai,
-  "DOMAIN,aistudio.google.com," + G.ai,
-  "DOMAIN,generativelanguage.googleapis.com," + G.ai,
+  // Gemini 集已覆盖 gemini.google.com 和 generativelanguage.googleapis.com。
+  `DOMAIN,aistudio.google.com,${G.ai}`,
   `RULE-SET,Gemini,${G.ai}`,
   `RULE-SET,Copilot,${G.ai},no-resolve`,
 
-  // E. 加密货币交易所
+  // E. 通用交易所交给 Crypto，保留远程集未覆盖的 Bitget 例外。
   ...suffix([
-    "binance.com",
-    "binance.us",
     "bitget.com",
     // Bitget 客户端备用域名（连接记录确认）
     "krbitget.com",
     "bitgetapps.com",
-    "bitgetapp.com",
-    "bybit.com",
-    "okx.com",
-    "okex.com",
-    "coinbase.com",
-    "kraken.com"
+    "bitgetapp.com"
   ], G.crypto),
   // 仅匹配连接记录中出现的主机，避免扩大到其他业务
-  `DOMAIN,appapi.gdrichem.com,${G.crypto}`,
-  `DOMAIN,appapi.abcdstable.com,${G.crypto}`,
-  `DOMAIN,www.abcdstable.com,${G.crypto}`,
-  `DOMAIN,stream.abcdstable.com,${G.crypto}`,
+  ...exact([
+    "appapi.gdrichem.com",
+    "appapi.abcdstable.com",
+    "www.abcdstable.com",
+    "stream.abcdstable.com"
+  ], G.crypto),
   `RULE-SET,Crypto,${G.crypto}`,
 
-  // F. Apple
-  `RULE-SET,Apple,${G.apple},no-resolve`,
-  "DOMAIN-SUFFIX,icloud.com," + G.apple,
-  "DOMAIN-SUFFIX,apple.com," + G.apple,
+  // F. 保留核心域名的现有优先级，其余 Apple 域名先检查国内直连。
+  ...suffix(["icloud.com", "apple.com"], G.apple),
 
   // G. 广告拦截
   // 常见手游第三方广告 SDK（AppLovin / Mintegral / Unity Ads / Vungle / InMobi / Google Ads 等）
@@ -375,7 +372,8 @@ config.rules = [
   `RULE-SET,CN,DIRECT`,
   `RULE-SET,CNIP,DIRECT,no-resolve`,
 
-  // J. 已识别的国外域名先按域名分流
+  // J. 国内域名、已知国内 IP 和广告不被完整 Apple 集抢走。
+  `RULE-SET,Apple,${G.apple},no-resolve`,
   `RULE-SET,Foreign,${G.main}`,
 
   // K. 剩余域名可解析 IP，命中中国大陆地址则直连
