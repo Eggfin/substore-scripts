@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-13
+
+- 在 `🛑 广告拦截`（`G.ads`）规则段显式补充常见手游第三方广告 SDK 域名（AppLovin、Mintegral / Rayjump、Unity Ads、Vungle、InMobi、AdSensor、Google Mobile Ads / App Measurement），优先于远程 `Ads` 规则集匹配。
+
 ## 2026-11-27
 
 - 将 MetaCubeX 的 `apple-cn` 加入国内 DNS 策略，匹配的苹果域名通过直连阿里 DoH 解析。

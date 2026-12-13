@@ -336,6 +336,24 @@ config.rules = [
   "DOMAIN-SUFFIX,apple.com," + G.apple,
 
   // G. 广告拦截
+  // 常见手游第三方广告 SDK（AppLovin / Mintegral / Unity Ads / Vungle / InMobi / Google Ads）
+  ...suffix([
+    "applovin.com",
+    "applvn.com",
+    "mintegral.com",
+    "mintegral.net",
+    "rayjump.com",
+    "unityads.unity3d.com",
+    "vungle.com",
+    "inmobi.com",
+    "inmobi.cn",
+    "adsensor.org",
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "adservice.google.com",
+    "app-measurement.com"
+  ], G.ads),
   `RULE-SET,Ads,${G.ads}`,
 
   // H. 常见国外服务
