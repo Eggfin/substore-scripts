@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- 适配 iOS Stash 移动端稳定性：将 `🇺🇸 美国故障转移` 原生 `fallback` 探测调整为 `http://www.gstatic.com/generate_204`、`interval: 300`、`lazy: true`。
+- 将 `Dedione-V-La` 调整为 `🇺🇸 美国故障转移`、`🤖 AI服务`、`🟢 OpenAI`、`Claude` 及主组默认优先节点（其余节点顺序：`Digital-V-洛杉矶`、`Digital-H-洛杉矶`、`Panstar-V-洛杉矶`、`Host-V-美国`）。
+- 将代理组 `ST` 重命名为 `Claude`，并在保留 `Host-V-家宽` 与失败拒绝保护的前提下，补齐 `Dedione-V-La`、`Digital-V-洛杉矶`、`Digital-H-洛杉矶`、`Panstar-V-洛杉矶`、`Host-V-美国` 全部美国候选。
 - 补充 Windows Clash Verge Rev 粘性监控：共用监控核心和订阅扩展，Windows 使用本机用户 DPAPI 加密凭据、当前用户任务计划程序后台启动以及轮转日志；提供安装与卸载脚本、只读预检。Mac 原有 0600 JSON 格式及监控逻辑继续兼容。
 - Windows 原生 DPAPI 测试需在 Windows 上运行；本次离线环境未执行实际 Windows 安装或任务注册。
 
