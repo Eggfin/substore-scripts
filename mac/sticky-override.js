@@ -1,5 +1,5 @@
-// Clash Verge Rev 订阅扩展脚本；仅在安装 Mac 监控程序的客户端使用。
-// 其他客户端继续使用共享订阅的原生 fallback。
+// Clash Verge Rev 订阅扩展脚本；仅在安装桌面端监控程序的客户端使用。
+// Mac / Windows 共用此扩展；其他客户端继续使用共享订阅的原生 fallback。
 function main(config) {
   const group = (config["proxy-groups"] || []).find(g => g.name === "🇺🇸 美国故障转移");
   if (!group || group.type !== "fallback") return config;

@@ -12,6 +12,7 @@
 | [test/substore.test.cjs](test/substore.test.cjs) | Node.js 离线回归测试 |
 | [CHANGELOG.md](CHANGELOG.md) | 更新记录 |
 | [mac/README.md](mac/README.md) | Mac 粘性故障转移的可选扩展与本地监控安装 |
+| [windows/README.md](windows/README.md) | Windows 粘性故障转移：PowerShell 安装/卸载与任务计划程序 |
 
 ## 在 Sub-Store 中使用
 
@@ -59,8 +60,8 @@
 4. `Panstar-V-洛杉矶`
 5. `Dedione-V-La`
 
-- 共享订阅采用原生 `fallback`，每 30 秒检测，超时参数 5000 ms；主节点恢复后可能自动切回。Stash 与未安装 Mac 扩展的客户端均使用这种模式。
-- Mac 若要求严格的粘性故障转移（当前节点健康时永不自动切回），安装 [本地扩展与监控](mac/README.md)。仅 GitHub/Sub-Store 订阅不能提供 Mac 后台状态与监控进程。
+- 共享订阅采用原生 `fallback`，每 30 秒检测，超时参数 5000 ms；主节点恢复后可能自动切回。Stash 与未安装桌面粘性扩展的客户端均使用这种模式。
+- Mac 与 Windows 若要求严格的粘性故障转移（当前节点健康时永不自动切回），分别安装 [Mac 本地扩展与监控](mac/README.md) 或 [Windows 安装脚本](windows/README.md)。仅 GitHub/Sub-Store 订阅不能提供本机后台状态与监控进程。
 - 专用组没有 DIRECT、主组、其他地区节点或模糊匹配。白名单全部缺失时为只有 REJECT 的 select 组；全部超时时不能自动跨地区或直连。名称白名单不证明实际出口地理位置。
 - 主组、OpenAI 和 AI服务把专用组放在第一项并设为默认；原有手动入口保留。已有保存的选择可能优先，更新订阅后必须在代理页确认三个组均选中专用组。选择其他手动入口即不享受专用组的限制或自动恢复。
 - DNS 和远程规则集原有路由经主组，Telegram、YouTube 等原有间接主组入口也随主组选择变化。ST、交易所等规则和自身直接候选未改。
@@ -119,7 +120,7 @@
 
 - **加 AI 域名：** OpenAI 域名加在 `config.rules` 的 D 段 OpenAI 列表，其他 AI 域名加在后面的「Gemini / 其他 AI」列表。
 - **调整 AI / OpenAI 手动候选：** 修改 `aiWhitelist`。
-- **调整美国故障转移候选：** 同步修改 `US_FAILOVER_WHITELIST` 和 Mac 监控的 `ALLOWED`，以及相关测试。不要同时修改 ST 白名单。
+- **调整美国故障转移候选：** 同步修改 `US_FAILOVER_WHITELIST` 和 桌面共用监控的 `ALLOWED`，以及相关测试。不要同时修改 ST 白名单。
 - **调整 ST 候选节点：** 修改 `ST_WHITELIST`，并确认订阅中名称精确匹配。全部缺失时 ST 使用 `REJECT`，不会从其他组自动挑选。
 - **新增分组：** 在 `G` 中加分组名，在 `config["proxy-groups"]` 中加分组，再把规则指向它。
 

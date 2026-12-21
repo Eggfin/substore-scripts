@@ -1,6 +1,6 @@
 # Mac 粘性故障转移
 
-仅用于 Clash Verge Rev / Mihomo。共享订阅本身使用优先级 fallback，iOS Stash 等其他设备无需安装脚本，但可能自动切回首选节点；Mac 用本地 select + watchdog 实现粘性行为。
+本页用于 macOS Clash Verge Rev / Mihomo；Windows 请参阅 [Windows 安装说明](../windows/README.md)。两端共用监控核心和扩展脚本，已安装的 Mac 无需重装。共享订阅本身使用优先级 fallback，iOS Stash 等其他设备无需安装脚本，但可能自动切回首选节点；Mac 用本地 select + watchdog 实现粘性行为。
 
 ## 安装前
 

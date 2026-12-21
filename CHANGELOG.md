@@ -2,6 +2,9 @@
 
 ## 2026-12-21
 
+- 补充 Windows Clash Verge Rev 粘性监控：共用监控核心和订阅扩展，Windows 使用本机用户 DPAPI 加密凭据、当前用户任务计划程序后台启动以及轮转日志；提供安装与卸载脚本、只读预检。Mac 原有 0600 JSON 格式及监控逻辑继续兼容。
+- Windows 原生 DPAPI 测试需在 Windows 上运行；本次离线环境未执行实际 Windows 安装或任务注册。
+
 - 新增美国专用故障转移组，只允许五个指定节点（含 Dedione-V-La），按固定优先级故障切换，白名单为空时显式 REJECT。
 - 主组、OpenAI、AI服务保留手动候选并默认指向美国专用组；ST、规则和 DNS 配置不改。
 - Mac 可选订阅扩展将专用组变为 select，配合 Python 本地 watchdog 实现两次连续检测失败才切换，健康时不回切，不向非白名单节点切换。其他客户端仍为原生 fallback，可能回切。
