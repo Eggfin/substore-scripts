@@ -28,7 +28,7 @@
 5. 在 Clash Verge 和 Stash 中更新同一个 Sub-Store 文件订阅。确认新配置有 `dns.nameserver-policy` 后，关闭 Clash Verge 的本机 DNS 覆写，并在 Stash 中关闭单独的「国内外 DNS 分流」覆写。
 6. 连接并使用规则模式，在 `🚀 节点选择`、`🟢 OpenAI` 和 `🤖 AI服务` 中手动选中 `🇺🇸 美国故障转移`（旧选择可能被客户端保存）。用 DNS 测试页验证国外域名的解析出口，再打开一个国内站点检查连接。
 
-订阅配置让 `.cn`、规则集 `CN` 和 `AppleCN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。`AppleCN` 只用于 DNS。命中国内直连的苹果流量直接出站，命中 Apple 核心域名或完整集的流量由「🍎 苹果服务」决定。代理节点域名使用独立的阿里 DoH 解析。
+订阅配置让 `.cn`、国区 iCloud 相关后缀（`icloud.com`、`icloud-content.com`、`apple-cloudkit.com`、`apple-livephotoskit.com`）、规则集 `CN` 和 `AppleCN` 的域名使用直连阿里 DoH，其他常规查询使用经主代理组转发的 Cloudflare DoH。`AppleCN` 只用于 DNS。国区 iCloud、系统固件更新与连网检测固定直连；外区 App Store、Apple TV+ 及其他苹果流量由「🍎 苹果服务」决定（默认跟随主代理组，保留 `DIRECT` 手动切换）。代理节点域名使用独立的阿里 DoH 解析。
 
 运行 Sub-Store 的服务器需要能访问 `raw.githubusercontent.com`。
 
@@ -46,7 +46,7 @@
 | Claude | `anthropic.com` 和 Claude 自有域名及其子域名 | 依次为 `Dedione-V-La`、`Digital-V-洛杉矶`、`Digital-H-洛杉矶`、`Panstar-V-洛杉矶`、`Host-V-美国`、`Host-V-家宽`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
-| 🍎 苹果服务 | Apple 服务 | DIRECT |
+| 🍎 苹果服务 | 外区 App Store / Apple TV+ 及其他 Apple 服务 | 🚀 节点选择（保留 `DIRECT` 及全部节点手动切换） |
 | 🛑 广告拦截 | 广告域名 | REJECT |
 | 🐟 漏网之鱼 | 未匹配的流量 | 🚀 节点选择 |
 
@@ -101,7 +101,7 @@
 3. `anthropic.com` 和 Claude 自有域名及其子域名走 Claude
 4. 精确广告主机和共享统计脚本例外
 5. OpenAI / ChatGPT、其他 AI 服务、交易所
-6. Apple 核心域名（apple.com、icloud.com 及其子域名）
+6. 国区 iCloud、系统更新与连网检测直连；Apple 核心域名（`apple.com`、`mzstatic.com`、`tv.applemusic.com`）走苹果服务
 7. 常规广告拦截、GitHub、YouTube、Telegram
 8. `.cn`、CN 和已知中国大陆 IP 直连
 9. 完整 Apple 规则集，随后匹配 Foreign
@@ -111,8 +111,8 @@
 
 ### 哪些规则刻意保留
 
-- 手写 OpenAI 核心域名、汽水音乐、手游广告和 Bitget 例外，保留它们的优先级或远程集缺失时的覆盖。前置精准广告规则只匹配列出的主机，并跟随广告组选项。没有整体提前 Ads。共享统计脚本 `static.cloudflareinsights.com` 跟随主组。Stripe、Sentry、登录与支付域名未额外改道。
-- [Apple 上游说明](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Apple/README.md) 区分拆分版与完整版。完整集使用 `Apple_Classical.yaml` 和独立缓存。核心域名仍优先走苹果组，其他苹果域名在国内规则后匹配。此前进主组或漏网之鱼的海外 Apple 服务可能改走苹果组。苹果组默认 DIRECT，已有选择可覆盖它。
+- 手写 OpenAI 核心域名、汽水音乐、手游广告和 Bitget 例外，保留它们的优先级或远程集缺失时的覆盖。前置广告例外中，非 Apple 主机保持精确匹配，4 条 Apple 广告规则使用 `DOMAIN-SUFFIX` 以避免子域名被 F 段 `apple.com` 放行。没有整体提前 Ads。共享统计脚本 `static.cloudflareinsights.com` 跟随主组。Stripe、Sentry、登录与支付域名未额外改道。
+- [Apple 上游说明](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/Apple/README.md) 区分拆分版与完整版。完整集使用 `Apple_Classical.yaml` 和独立缓存。国区 iCloud 与系统更新固定直连并走阿里 DoH；`apple.com`、`mzstatic.com`、`tv.applemusic.com` 前置于 `CN` 规则，避免外区 App Store 与港区 Apple TV+ 半代理分裂。苹果组默认跟随 `🚀 节点选择`，保留 `DIRECT` 和全部节点手动切换；已有选择可覆盖它。
 - Gemini 规则集负责 `gemini.google.com` 和 `generativelanguage.googleapis.com`。Crypto 负责 Binance、Bybit、OKX、OKEx、Coinbase 和 Kraken。若这两个远程集失效或上游删改相应条目，相关域名可能落入后续规则。更新订阅后应核对实际命中。
 - 两个 CNIP 匹配共享一个下载文件。第一个不触发解析，第二个为剩余域名兜底。DNS 的 `respect-rules` 和 `follow-rule` 分别适配 Mihomo 和 Stash。
 

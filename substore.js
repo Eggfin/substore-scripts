@@ -120,6 +120,10 @@ config.dns = {
   nameserver: ["https://1.1.1.1/dns-query"],
   "nameserver-policy": {
     "+.cn": domesticDoh,
+    "+.icloud.com": domesticDoh,
+    "+.icloud-content.com": domesticDoh,
+    "+.apple-cloudkit.com": domesticDoh,
+    "+.apple-livephotoskit.com": domesticDoh,
     "rule-set:CN": domesticDoh,
     "rule-set:AppleCN": domesticDoh
   }
@@ -183,7 +187,8 @@ config["proxy-groups"] = [
   {
     name: G.apple,
     type: "select",
-    proxies: ["DIRECT", G.main, ...names]
+    "default-selected": G.main,
+    proxies: [G.main, "DIRECT", ...names]
   },
   {
     name: G.ads,
@@ -303,15 +308,17 @@ config.rules = [
     "claudeusercontent.com"
   ], G.claude),
 
-  // 精确例外优先于服务大类。保留广告组开关，不扩大到整个父域名。
+  // 精确例外优先于服务大类。保留广告组开关，Apple 广告覆盖子域名避免被 F 段放行。
   ...exact([
     "pixel.facebook.com",
     "analytics.facebook.com",
+    "browser-intake-datadoghq.com"
+  ], G.ads),
+  ...suffix([
     "advertising.apple.com",
     "api-adservices.apple.com",
     "iad.apple.com",
-    "iadsdk.apple.com",
-    "browser-intake-datadoghq.com"
+    "iadsdk.apple.com"
   ], G.ads),
   // 共享的 Cloudflare 统计脚本不跟随 OpenAI / Copilot 专组。
   `DOMAIN,static.cloudflareinsights.com,${G.main}`,
@@ -366,8 +373,26 @@ config.rules = [
   ], G.crypto),
   `RULE-SET,Crypto,${G.crypto}`,
 
-  // F. 保留核心域名的现有优先级，其余 Apple 域名先检查国内直连。
-  ...suffix(["icloud.com", "apple.com"], G.apple),
+  // F. 国区 iCloud、系统固件更新与连网检测固定直连；外区 App Store、Apple TV+ 及核心 Apple 域名走苹果组。
+  ...suffix([
+    "icloud.com",
+    "icloud-content.com",
+    "apple-cloudkit.com",
+    "apple-livephotoskit.com"
+  ], "DIRECT"),
+  ...exact([
+    "captive.apple.com",
+    "swcdn.apple.com",
+    "mesu.apple.com",
+    "appldnld.apple.com",
+    "updates.cdn-apple.com",
+    "updates-http.cdn-apple.com"
+  ], "DIRECT"),
+  ...suffix([
+    "apple.com",
+    "mzstatic.com",
+    "tv.applemusic.com"
+  ], G.apple),
 
   // G. 广告拦截
   // 常见手游第三方广告 SDK（AppLovin / Mintegral / Unity Ads / Vungle / InMobi / Google Ads 等）

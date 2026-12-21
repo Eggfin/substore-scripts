@@ -62,23 +62,39 @@ test('精准例外优先于服务组，保留 Apple 核心与国内分流顺序'
       last = index;
     }
   }
-  for (const host of ['pixel.facebook.com', 'analytics.facebook.com', 'advertising.apple.com',
-    'api-adservices.apple.com', 'iad.apple.com', 'iadsdk.apple.com', 'browser-intake-datadoghq.com']) {
+  for (const host of ['pixel.facebook.com', 'analytics.facebook.com', 'browser-intake-datadoghq.com']) {
     order('DOMAIN-SUFFIX,claude.ai,Claude', 'DOMAIN,' + host + ',🛑 广告拦截',
       'RULE-SET,OpenAI,🟢 OpenAI,no-resolve', 'DOMAIN-SUFFIX,facebook.com,🤖 AI服务',
       'DOMAIN-SUFFIX,apple.com,🍎 苹果服务');
   }
+  for (const host of ['advertising.apple.com', 'api-adservices.apple.com', 'iad.apple.com', 'iadsdk.apple.com']) {
+    order('DOMAIN-SUFFIX,claude.ai,Claude', 'DOMAIN-SUFFIX,' + host + ',🛑 广告拦截',
+      'RULE-SET,OpenAI,🟢 OpenAI,no-resolve', 'DOMAIN-SUFFIX,apple.com,🍎 苹果服务');
+  }
   order('DOMAIN,static.cloudflareinsights.com,' + main, 'RULE-SET,OpenAI,🟢 OpenAI,no-resolve',
     'RULE-SET,Gemini,🤖 AI服务', 'RULE-SET,Copilot,🤖 AI服务,no-resolve',
     'DOMAIN-SUFFIX,bitget.com,💱 交易所', 'RULE-SET,Crypto,💱 交易所',
-    'DOMAIN-SUFFIX,icloud.com,🍎 苹果服务', 'RULE-SET,Ads,🛑 广告拦截',
+    'DOMAIN-SUFFIX,icloud.com,DIRECT', 'DOMAIN-SUFFIX,icloud-content.com,DIRECT',
+    'DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT', 'DOMAIN-SUFFIX,apple-livephotoskit.com,DIRECT',
+    'DOMAIN,captive.apple.com,DIRECT', 'DOMAIN,swcdn.apple.com,DIRECT',
+    'DOMAIN,mesu.apple.com,DIRECT', 'DOMAIN,appldnld.apple.com,DIRECT',
+    'DOMAIN,updates.cdn-apple.com,DIRECT', 'DOMAIN,updates-http.cdn-apple.com,DIRECT',
+    'DOMAIN-SUFFIX,apple.com,🍎 苹果服务', 'DOMAIN-SUFFIX,mzstatic.com,🍎 苹果服务',
+    'DOMAIN-SUFFIX,tv.applemusic.com,🍎 苹果服务', 'RULE-SET,Ads,🛑 广告拦截',
     'DOMAIN-SUFFIX,cn,DIRECT', 'RULE-SET,CN,DIRECT', 'RULE-SET,CNIP,DIRECT,no-resolve',
     'RULE-SET,Apple,🍎 苹果服务,no-resolve', 'RULE-SET,Foreign,' + main,
     'RULE-SET,CNIP,DIRECT', 'MATCH,🐟 漏网之鱼');
   const providers = config['rule-providers'];
   assert.match(providers.Apple.url, /\/Apple\/Apple_Classical\.yaml$/);
   assert.notEqual(providers.Apple.path, './ruleset/v2-apple.yaml');
-  assert.equal(dns['nameserver-policy']['rule-set:AppleCN'], 'https://223.5.5.5/dns-query');
+  for (const key of ['+.icloud.com', '+.icloud-content.com', '+.apple-cloudkit.com',
+    '+.apple-livephotoskit.com', 'rule-set:AppleCN']) {
+    assert.equal(dns['nameserver-policy'][key], 'https://223.5.5.5/dns-query');
+  }
+  const appleGroup = config['proxy-groups'].find(g => g.name === '🍎 苹果服务');
+  assert.equal(appleGroup['default-selected'], main);
+  assert.equal(appleGroup.proxies[0], main);
+  assert.equal(appleGroup.proxies[1], 'DIRECT');
   const refs = rules.filter(s => s.startsWith('RULE-SET,')).map(s => s.split(',')[1]);
   for (const key of Object.keys(dns['nameserver-policy'])) {
     if (key.startsWith('rule-set:')) refs.push(key.slice('rule-set:'.length));

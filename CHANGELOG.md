@@ -1,5 +1,11 @@
 # 更新记录
 
+## 2026-12-22
+
+- 国区 iCloud（`icloud.com`、`icloud-content.com`、`apple-cloudkit.com`、`apple-livephotoskit.com`）与系统固件更新/连网检测（`captive.apple.com`、`swcdn.apple.com`、`mesu.apple.com`、`appldnld.apple.com`、`updates.cdn-apple.com`、`updates-http.cdn-apple.com`）固定直连，并为 4 个 iCloud 后缀补充阿里 DoH。
+- `🍎 苹果服务` 默认出口改为 `🚀 节点选择`（保留 `DIRECT` 及全部节点手动切换），并在 `CN` 前置 `apple.com`、`mzstatic.com`、`tv.applemusic.com`，避免美/港区 App Store 与港区 Apple TV+ 出现半代理分裂。
+- 4 条 Apple 广告例外（`advertising.apple.com`、`api-adservices.apple.com`、`iad.apple.com`、`iadsdk.apple.com`）由 `DOMAIN` 升级为 `DOMAIN-SUFFIX`，堵住子域名绕过 `Ads` 规则集。
+
 ## 2026-12-21
 
 - 适配 iOS Stash 移动端稳定性：将 `🇺🇸 美国故障转移` 原生 `fallback` 探测调整为 `http://www.gstatic.com/generate_204`、`interval: 300`、`lazy: true`。
