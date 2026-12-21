@@ -15,6 +15,7 @@ if (!nodes.length) {
 
 const G = {
   main: "🚀 节点选择",
+  usFailover: "🇺🇸 美国故障转移",
   crypto: "💱 交易所",
   ai: "🤖 AI服务",
   openai: "🟢 OpenAI",
@@ -50,19 +51,29 @@ const names = nodes.map(n => n.name);
 const HOST_US = "Host-V-美国";
 const HOST_HOME = "Host-V-家宽";
 const PANSTAR_NODE = "Panstar-V-洛杉矶";
-// 主策略组始终手动选择；仅控制无历史选择时的初始项和回退顺序
+// 主策略组保留原来的全部手动入口；默认使用美国故障转移组。
 const mainDefault = names.includes(HOST_US) ? HOST_US : names[0];
-const mainNodes = [mainDefault, ...names.filter(name => name !== mainDefault), "DIRECT"];
+const mainNodes = [G.usFailover, mainDefault, ...names.filter(name => name !== mainDefault), "DIRECT"];
 const aiWhitelist = [
   HOST_US,
   "Host-H",
   HOST_HOME,
   "Digital-V-洛杉矶",
   "Digital-H-洛杉矶",
-  PANSTAR_NODE
+  PANSTAR_NODE,
+  "Dedione-V-La"
 ];
 const existingNodes = preferredNames => preferredNames.filter(name => names.includes(name));
-const aiNodes = [...existingNodes(aiWhitelist), G.main];
+// 故障转移仅允许确认过的美国节点。不要按模糊名称匹配，或加入其他策略组。
+const US_FAILOVER_WHITELIST = [
+  HOST_US,
+  "Digital-V-洛杉矶",
+  "Digital-H-洛杉矶",
+  PANSTAR_NODE,
+  "Dedione-V-La"
+];
+const usFailoverNodes = existingNodes(US_FAILOVER_WHITELIST);
+const aiNodes = [G.usFailover, ...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
 const mediaExcluded = new Set([HOST_US, "Host-H", HOST_HOME]);
@@ -114,10 +125,28 @@ config["proxy-groups"] = [
     type: "select",
     proxies: [...names]
   },
+  // 非 Mac 客户端使用原生优先级故障转移；空白名单显式拒绝，避免 Stash 直连。
+  usFailoverNodes.length ? {
+    name: G.usFailover,
+    type: "fallback",
+    proxies: usFailoverNodes,
+    url: "https://www.gstatic.com/generate_204",
+    interval: 30,
+    timeout: 5000,
+    lazy: false,
+    "expected-status": 204,
+    "empty-fallback": "REJECT"
+  } : {
+    name: G.usFailover,
+    type: "select",
+    proxies: ["REJECT"],
+    "default-selected": "REJECT",
+    "empty-fallback": "REJECT"
+  },
   {
     name: G.main,
     type: "select",
-    "default-selected": mainDefault,
+    "default-selected": G.usFailover,
     proxies: mainNodes
   },
   {

@@ -29,14 +29,14 @@ test('缺失、重名及空输入不会产生无效默认项，ST 仅接受白�
     const allowed = [us, home, la].filter((_, i) => mask & (1 << i));
     const config = generate(['other', 'DIRECT', 'GLOBAL', 'ST', ...allowed.slice().reverse(), ...allowed], true);
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
-    assert.equal(Object.keys(groups).length, 11);
+    assert.equal(Object.keys(groups).length, 12);
     assert.deepEqual(groups.GLOBAL.proxies, config.proxies.map(p => p.name));
     assert.deepEqual(groups.ST.proxies, allowed.length ? allowed : ['REJECT']);
     assert.equal(groups.ST['empty-fallback'], 'REJECT');
     assert.equal(groups.ST['default-selected'], allowed[0] || 'REJECT');
     for (const name of ['🤖 AI服务', '🟢 OpenAI']) {
-      assert.deepEqual(groups[name].proxies, [...allowed, main]);
-      assert.equal(groups[name]['default-selected'], allowed[0] || main);
+      assert.deepEqual(groups[name].proxies, ['🇺🇸 美国故障转移', ...allowed, main]);
+      assert.equal(groups[name]['default-selected'], '🇺🇸 美国故障转移');
     }
     for (const g of Object.values(groups)) {
       assert.equal(new Set(g.proxies).size, g.proxies.length);
@@ -85,8 +85,8 @@ test('AI 与媒体组仍可分别选择，保留核心手写规则和 ST 入口'
   const config = generate(['Host-H', 'other', 'Digital-V-洛杉矶']);
   const byName = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
   for (const name of ['🤖 AI服务', '🟢 OpenAI']) {
-    assert.equal(byName[name]['default-selected'], 'Host-H');
-    assert.deepEqual(byName[name].proxies, ['Host-H', 'Digital-V-洛杉矶', main]);
+    assert.equal(byName[name]['default-selected'], '🇺🇸 美国故障转移');
+    assert.deepEqual(byName[name].proxies, ['🇺🇸 美国故障转移', 'Host-H', 'Digital-V-洛杉矶', main]);
   }
   for (const name of ['✈️ Telegram', '📺 YouTube']) {
     assert.deepEqual(byName[name].proxies, [main, 'other', 'Digital-V-洛杉矶']);
@@ -98,4 +98,53 @@ test('AI 与媒体组仍可分别选择，保留核心手写规则和 ST 入口'
     'DOMAIN,ads-cloud.rovio.com,🛑 广告拦截', 'DOMAIN,aistudio.google.com,🤖 AI服务',
     'DOMAIN-SUFFIX,krbitget.com,💱 交易所', 'DOMAIN,appapi.gdrichem.com,💱 交易所'
   ]) assert.ok(config.rules.includes(fixed), fixed);
+});
+
+test('美国故障转移只接收明确许可节点、按固定顺序排列，不含直连和其他地区', () => {
+  const config = generate(['Dedione-V-La', 'Host-H', 'Host-V-家宽', 'Panstar-V-洛杉矶',
+    'NBcloud-V-日本', 'Digital-H-洛杉矶', 'Digital-V-洛杉矶', 'Host-V-美国', 'Dedione-V-La']);
+  const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
+  const group = groups['🇺🇸 美国故障转移'];
+  assert.equal(group.type, 'fallback');
+  assert.deepEqual(group.proxies, ['Host-V-美国', 'Digital-V-洛杉矶', 'Digital-H-洛杉矶', 'Panstar-V-洛杉矶', 'Dedione-V-La']);
+  assert.equal(group['empty-fallback'], 'REJECT');
+  assert.equal(group.interval, 30);
+  assert.equal(group.lazy, false);
+  for (const name of [main, '🤖 AI服务', '🟢 OpenAI']) {
+    assert.equal(groups[name].proxies[0], group.name);
+    assert.equal(groups[name]['default-selected'], group.name);
+    assert.equal(groups[name].type, 'select');
+    assert.ok(groups[name].proxies.includes('Dedione-V-La'));
+  }
+  assert.deepEqual(groups.ST.proxies, [us, home, la]);
+  assert.ok(!groups.GLOBAL.proxies.includes(group.name));
+});
+
+test('美国白名单全部缺失时显式拒绝，并保留原来的手动节点入口', () => {
+  const config = generate(['NBcloud-V-日本', 'Host-H', 'Host-V-家宽']);
+  const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
+  assert.equal(groups['🇺🇸 美国故障转移'].type, 'select');
+  assert.deepEqual(groups['🇺🇸 美国故障转移'].proxies, ['REJECT']);
+  assert.deepEqual(groups[main].proxies, ['🇺🇸 美国故障转移', 'NBcloud-V-日本', 'Host-H', 'Host-V-家宽', 'DIRECT']);
+});
+
+test('Mac 扩展只将美国自动组改为 select，其他配置保持原样', () => {
+  const config = generate(['Dedione-V-La', 'Host-H', 'Host-V-美国']);
+  const scriptPath = path.join(__dirname, '../mac/sticky-override.js');
+  // 缺失脚本时，等价于未应用扩展，测试应失败。
+  const source = fs.existsSync(scriptPath) ? fs.readFileSync(scriptPath, 'utf8') : 'function main(config) { return config; }';
+  const ctx = vm.createContext({});
+  vm.runInContext(source, ctx);
+  const result = JSON.parse(JSON.stringify(ctx.main(JSON.parse(JSON.stringify(config)))));
+  const group = result['proxy-groups'].find(g => g.name === '🇺🇸 美国故障转移');
+  assert.equal(group.type, 'select');
+  assert.deepEqual(group.proxies, ['Host-V-美国', 'Dedione-V-La']);
+  assert.equal(group['default-selected'], 'Host-V-美国');
+  assert.equal(group.interval, undefined);
+  const other = c => c['proxy-groups'].filter(g => g.name !== group.name);
+  assert.deepEqual(other(result), other(config));
+  assert.deepEqual(result.rules, config.rules);
+  assert.deepEqual(result.dns, config.dns);
+  const empty = JSON.parse(JSON.stringify(ctx.main(generate(['Host-H']))));
+  assert.deepEqual(empty['proxy-groups'].find(g => g.name === group.name).proxies, ['REJECT']);
 });

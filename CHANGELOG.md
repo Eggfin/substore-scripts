@@ -1,5 +1,12 @@
 # 更新记录
 
+## 2026-12-21
+
+- 新增美国专用故障转移组，只允许五个指定节点（含 Dedione-V-La），按固定优先级故障切换，白名单为空时显式 REJECT。
+- 主组、OpenAI、AI服务保留手动候选并默认指向美国专用组；ST、规则和 DNS 配置不改。
+- Mac 可选订阅扩展将专用组变为 select，配合 Python 本地 watchdog 实现两次连续检测失败才切换，健康时不回切，不向非白名单节点切换。其他客户端仍为原生 fallback，可能回切。
+- 通过离线生成、回归和本地模拟 HTTP API 测试；尚未在实际订阅、真实节点、Clash Verge/Stash 或 launchd 部署验证。
+
 ## 2026-12-13
 
 - 优先将 7 个具体广告和统计主机交给广告组，将 `static.cloudflareinsights.com` 交给主组。保留普通 Ads 的原有顺序。
