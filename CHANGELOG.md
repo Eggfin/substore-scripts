@@ -2,8 +2,10 @@
 
 ## 2026-12-22
 
+- 新增独立策略组 `🎬 Apple TV+`（默认 `🚀 节点选择`，含全部节点、不含 `DIRECT`），专管 `tv.apple.com`、`tv.applemusic.com` 与 `uts-api`/`play`/`play-edge`/`hls`/`hls-amt`/`np-edge.itunes.apple.com`、`apple-tv-plus-press.apple.com`，便于看港区 Apple TV+ 时单独切节点。
+- 将 App Store 安装包下载主机（`iosapps.itunes.apple.com`、`osxapps.itunes.apple.com`）与 `mzstatic.com` 移回 `DIRECT` 并补充阿里 DoH，避免大体积 App 下载消耗节点流量。
 - 国区 iCloud（`icloud.com`、`icloud-content.com`、`apple-cloudkit.com`、`apple-livephotoskit.com`）与系统固件更新/连网检测（`captive.apple.com`、`swcdn.apple.com`、`mesu.apple.com`、`appldnld.apple.com`、`updates.cdn-apple.com`、`updates-http.cdn-apple.com`）固定直连，并为 4 个 iCloud 后缀补充阿里 DoH。
-- `🍎 苹果服务` 默认出口改为 `🚀 节点选择`（保留 `DIRECT` 及全部节点手动切换），并在 `CN` 前置 `apple.com`、`mzstatic.com`、`tv.applemusic.com`，避免美/港区 App Store 与港区 Apple TV+ 出现半代理分裂。
+- `🍎 苹果服务` 默认出口改为 `🚀 节点选择`（保留 `DIRECT` 及全部节点手动切换），继续负责美/港区 App Store 商店 API、TestFlight 及其他非直连苹果域名。
 - 4 条 Apple 广告例外（`advertising.apple.com`、`api-adservices.apple.com`、`iad.apple.com`、`iadsdk.apple.com`）由 `DOMAIN` 升级为 `DOMAIN-SUFFIX`，堵住子域名绕过 `Ads` 规则集。
 
 ## 2026-12-21

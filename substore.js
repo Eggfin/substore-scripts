@@ -22,6 +22,7 @@ const G = {
   claude: "Claude",
   telegram: "✈️ Telegram",
   youtube: "📺 YouTube",
+  appleTv: "🎬 Apple TV+",
   apple: "🍎 苹果服务",
   ads: "🛑 广告拦截",
   final: "🐟 漏网之鱼"
@@ -124,6 +125,8 @@ config.dns = {
     "+.icloud-content.com": domesticDoh,
     "+.apple-cloudkit.com": domesticDoh,
     "+.apple-livephotoskit.com": domesticDoh,
+    "iosapps.itunes.apple.com": domesticDoh,
+    "osxapps.itunes.apple.com": domesticDoh,
     "rule-set:CN": domesticDoh,
     "rule-set:AppleCN": domesticDoh
   }
@@ -184,6 +187,12 @@ config["proxy-groups"] = [
     type: "select",
     proxies: mediaNodes
   })),
+  {
+    name: G.appleTv,
+    type: "select",
+    "default-selected": G.main,
+    proxies: [G.main, ...names]
+  },
   {
     name: G.apple,
     type: "select",
@@ -373,12 +382,13 @@ config.rules = [
   ], G.crypto),
   `RULE-SET,Crypto,${G.crypto}`,
 
-  // F. 国区 iCloud、系统固件更新与连网检测固定直连；外区 App Store、Apple TV+ 及核心 Apple 域名走苹果组。
+  // F. 国区 iCloud、系统固件更新、App Store 安装包与静态资源直连；Apple TV+ 独立分流；其余核心 Apple 域名走苹果组。
   ...suffix([
     "icloud.com",
     "icloud-content.com",
     "apple-cloudkit.com",
-    "apple-livephotoskit.com"
+    "apple-livephotoskit.com",
+    "mzstatic.com"
   ], "DIRECT"),
   ...exact([
     "captive.apple.com",
@@ -386,13 +396,24 @@ config.rules = [
     "mesu.apple.com",
     "appldnld.apple.com",
     "updates.cdn-apple.com",
-    "updates-http.cdn-apple.com"
+    "updates-http.cdn-apple.com",
+    "iosapps.itunes.apple.com",
+    "osxapps.itunes.apple.com"
   ], "DIRECT"),
   ...suffix([
-    "apple.com",
-    "mzstatic.com",
+    "tv.apple.com",
     "tv.applemusic.com"
-  ], G.apple),
+  ], G.appleTv),
+  ...exact([
+    "uts-api.itunes.apple.com",
+    "play.itunes.apple.com",
+    "play-edge.itunes.apple.com",
+    "hls.itunes.apple.com",
+    "hls-amt.itunes.apple.com",
+    "np-edge.itunes.apple.com",
+    "apple-tv-plus-press.apple.com"
+  ], G.appleTv),
+  `DOMAIN-SUFFIX,apple.com,${G.apple}`,
 
   // G. 广告拦截
   // 常见手游第三方广告 SDK（AppLovin / Mintegral / Unity Ads / Vungle / InMobi / Google Ads 等）

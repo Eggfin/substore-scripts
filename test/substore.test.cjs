@@ -33,7 +33,7 @@ test('缺失、重名及空输入不会产生无效默认项，Claude 仅接受�
     const allowed = claudeAllowed.filter((_, i) => mask & (1 << i));
     const config = generate(['other', 'DIRECT', 'GLOBAL', 'Claude', ...allowed.slice().reverse(), ...allowed], true);
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
-    assert.equal(Object.keys(groups).length, 12);
+    assert.equal(Object.keys(groups).length, 13);
     assert.equal(groups.ST, undefined);
     assert.deepEqual(groups.GLOBAL.proxies, config.proxies.map(p => p.name));
     assert.deepEqual(groups.Claude.proxies, allowed.length ? allowed : ['REJECT']);
@@ -76,11 +76,17 @@ test('精准例外优先于服务组，保留 Apple 核心与国内分流顺序'
     'DOMAIN-SUFFIX,bitget.com,💱 交易所', 'RULE-SET,Crypto,💱 交易所',
     'DOMAIN-SUFFIX,icloud.com,DIRECT', 'DOMAIN-SUFFIX,icloud-content.com,DIRECT',
     'DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT', 'DOMAIN-SUFFIX,apple-livephotoskit.com,DIRECT',
+    'DOMAIN-SUFFIX,mzstatic.com,DIRECT',
     'DOMAIN,captive.apple.com,DIRECT', 'DOMAIN,swcdn.apple.com,DIRECT',
     'DOMAIN,mesu.apple.com,DIRECT', 'DOMAIN,appldnld.apple.com,DIRECT',
     'DOMAIN,updates.cdn-apple.com,DIRECT', 'DOMAIN,updates-http.cdn-apple.com,DIRECT',
-    'DOMAIN-SUFFIX,apple.com,🍎 苹果服务', 'DOMAIN-SUFFIX,mzstatic.com,🍎 苹果服务',
-    'DOMAIN-SUFFIX,tv.applemusic.com,🍎 苹果服务', 'RULE-SET,Ads,🛑 广告拦截',
+    'DOMAIN,iosapps.itunes.apple.com,DIRECT', 'DOMAIN,osxapps.itunes.apple.com,DIRECT',
+    'DOMAIN-SUFFIX,tv.apple.com,🎬 Apple TV+', 'DOMAIN-SUFFIX,tv.applemusic.com,🎬 Apple TV+',
+    'DOMAIN,uts-api.itunes.apple.com,🎬 Apple TV+', 'DOMAIN,play.itunes.apple.com,🎬 Apple TV+',
+    'DOMAIN,play-edge.itunes.apple.com,🎬 Apple TV+', 'DOMAIN,hls.itunes.apple.com,🎬 Apple TV+',
+    'DOMAIN,hls-amt.itunes.apple.com,🎬 Apple TV+', 'DOMAIN,np-edge.itunes.apple.com,🎬 Apple TV+',
+    'DOMAIN,apple-tv-plus-press.apple.com,🎬 Apple TV+',
+    'DOMAIN-SUFFIX,apple.com,🍎 苹果服务', 'RULE-SET,Ads,🛑 广告拦截',
     'DOMAIN-SUFFIX,cn,DIRECT', 'RULE-SET,CN,DIRECT', 'RULE-SET,CNIP,DIRECT,no-resolve',
     'RULE-SET,Apple,🍎 苹果服务,no-resolve', 'RULE-SET,Foreign,' + main,
     'RULE-SET,CNIP,DIRECT', 'MATCH,🐟 漏网之鱼');
@@ -88,9 +94,14 @@ test('精准例外优先于服务组，保留 Apple 核心与国内分流顺序'
   assert.match(providers.Apple.url, /\/Apple\/Apple_Classical\.yaml$/);
   assert.notEqual(providers.Apple.path, './ruleset/v2-apple.yaml');
   for (const key of ['+.icloud.com', '+.icloud-content.com', '+.apple-cloudkit.com',
-    '+.apple-livephotoskit.com', 'rule-set:AppleCN']) {
+    '+.apple-livephotoskit.com', 'iosapps.itunes.apple.com', 'osxapps.itunes.apple.com',
+    'rule-set:AppleCN']) {
     assert.equal(dns['nameserver-policy'][key], 'https://223.5.5.5/dns-query');
   }
+  const appleTvGroup = config['proxy-groups'].find(g => g.name === '🎬 Apple TV+');
+  assert.equal(appleTvGroup['default-selected'], main);
+  assert.equal(appleTvGroup.proxies[0], main);
+  assert.ok(!appleTvGroup.proxies.includes('DIRECT'));
   const appleGroup = config['proxy-groups'].find(g => g.name === '🍎 苹果服务');
   assert.equal(appleGroup['default-selected'], main);
   assert.equal(appleGroup.proxies[0], main);
