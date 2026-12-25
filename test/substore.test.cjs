@@ -23,9 +23,10 @@ const dedione = 'Dedione-V-La';
 const digV = 'Digital-V-洛杉矶';
 const digH = 'Digital-H-洛杉矶';
 const la = 'Panstar-V-洛杉矶';
+const panstarSocks = 'Panstar-US-Socks5';
 const us = 'Host-V-美国';
 const home = 'Host-V-家宽';
-const claudeAllowed = [dedione, digV, digH, la, us, home];
+const claudeAllowed = [dedione, digV, digH, la, panstarSocks, us, home];
 
 test('缺失、重名及空输入不会产生无效默认项，Claude 仅接受白名单', () => {
   assert.throws(() => generate([]), /没有可用节点/);
@@ -133,12 +134,12 @@ test('AI 与媒体组仍可分别选择，保留核心手写规则和 Claude 入
 });
 
 test('美国故障转移只接收明确许可节点、按固定顺序排列，不含直连和其他地区', () => {
-  const config = generate(['Dedione-V-La', 'Host-H', 'Host-V-家宽', 'Panstar-V-洛杉矶',
+  const config = generate(['Dedione-V-La', 'Host-H', 'Host-V-家宽', 'Panstar-V-洛杉矶', 'Panstar-US-Socks5',
     'NBcloud-V-日本', 'Digital-H-洛杉矶', 'Digital-V-洛杉矶', 'Host-V-美国', 'Dedione-V-La']);
   const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
   const group = groups['🇺🇸 美国故障转移'];
   assert.equal(group.type, 'fallback');
-  assert.deepEqual(group.proxies, ['Dedione-V-La', 'Digital-V-洛杉矶', 'Digital-H-洛杉矶', 'Panstar-V-洛杉矶', 'Host-V-美国']);
+  assert.deepEqual(group.proxies, ['Dedione-V-La', 'Digital-V-洛杉矶', 'Digital-H-洛杉矶', 'Panstar-V-洛杉矶', 'Panstar-US-Socks5', 'Host-V-美国']);
   assert.equal(group.url, 'http://www.gstatic.com/generate_204');
   assert.equal(group['empty-fallback'], 'REJECT');
   assert.equal(group.interval, 300);
@@ -149,7 +150,7 @@ test('美国故障转移只接收明确许可节点、按固定顺序排列，�
     assert.equal(groups[name].type, 'select');
     assert.ok(groups[name].proxies.includes('Dedione-V-La'));
   }
-  assert.deepEqual(groups.Claude.proxies, [dedione, digV, digH, la, us, home]);
+  assert.deepEqual(groups.Claude.proxies, [dedione, digV, digH, la, panstarSocks, us, home]);
   assert.ok(!groups.GLOBAL.proxies.includes(group.name));
 });
 

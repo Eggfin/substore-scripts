@@ -52,6 +52,7 @@ const names = nodes.map(n => n.name);
 const HOST_US = "Host-V-美国";
 const HOST_HOME = "Host-V-家宽";
 const PANSTAR_NODE = "Panstar-V-洛杉矶";
+const PANSTAR_US_SOCKS5 = "Panstar-US-Socks5";
 const DEDIONE_NODE = "Dedione-V-La";
 // 主策略组保留原来的全部手动入口；默认使用美国故障转移组。
 const mainDefault = names.includes(DEDIONE_NODE) ? DEDIONE_NODE : (names.includes(HOST_US) ? HOST_US : names[0]);
@@ -61,6 +62,7 @@ const aiWhitelist = [
   "Digital-V-洛杉矶",
   "Digital-H-洛杉矶",
   PANSTAR_NODE,
+  PANSTAR_US_SOCKS5,
   HOST_US,
   "Host-H",
   HOST_HOME
@@ -72,6 +74,7 @@ const US_FAILOVER_WHITELIST = [
   "Digital-V-洛杉矶",
   "Digital-H-洛杉矶",
   PANSTAR_NODE,
+  PANSTAR_US_SOCKS5,
   HOST_US
 ];
 const usFailoverNodes = existingNodes(US_FAILOVER_WHITELIST);
@@ -94,6 +97,7 @@ const CLAUDE_WHITELIST = [
   "Digital-V-洛杉矶",
   "Digital-H-洛杉矶",
   PANSTAR_NODE,
+  PANSTAR_US_SOCKS5,
   HOST_US,
   HOST_HOME
 ];

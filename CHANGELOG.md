@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-26
+
+- 将 `Panstar-US-Socks5` 加入 `🇺🇸 美国故障转移`、`🤖 AI服务`、`🟢 OpenAI` 和 `Claude` 白名单（紧跟 `Panstar-V-洛杉矶` 之后），并同步更新 `mac/sticky_watchdog.py` 的 `ALLOWED`、回归测试及文档。
+
 ## 2026-12-22
 
 - 新增独立策略组 `🎬 Apple TV+`（默认 `🚀 节点选择`，含全部节点、不含 `DIRECT`），专管 `tv.apple.com`、`tv.applemusic.com` 与 `uts-api`/`play`/`play-edge`/`hls`/`hls-amt`/`np-edge.itunes.apple.com`、`apple-tv-plus-press.apple.com`，便于看港区 Apple TV+ 时单独切节点。

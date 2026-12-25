@@ -14,7 +14,7 @@ from urllib.parse import quote, urlencode
 GROUP = "🇺🇸 美国故障转移"
 ALLOWED = frozenset({
     "Host-V-美国", "Digital-V-洛杉矶", "Digital-H-洛杉矶",
-    "Panstar-V-洛杉矶", "Dedione-V-La"
+    "Panstar-V-洛杉矶", "Panstar-US-Socks5", "Dedione-V-La"
 })
 TEST_URL = "https://www.gstatic.com/generate_204"
 TIMEOUT_MS = 5000
