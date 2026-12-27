@@ -47,7 +47,7 @@
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
 | 🔔 Apple Push | APNs 和相关 CDN | 🔔 推送故障转移，可手选节点或 `DIRECT` |
-| 🔔 推送故障转移 | 推送专用优先级切换 | 优先 `Panstar-V-洛杉矶`，其余按美国白名单顺序 |
+| 🔔 推送故障转移 | 推送专用优先级切换 | 首选 `Host-V-美国`，其次 `Panstar-V-洛杉矶`，其余按美国白名单顺序 |
 | 🎬 Apple TV+ | Apple TV+ 流媒体播放（独立选节点） | 🚀 节点选择（含全部节点，不含 `DIRECT`） |
 | 🍎 苹果服务 | 外区 App Store API / TestFlight 及其他 Apple 服务 | 🚀 节点选择（保留 `DIRECT` 及全部节点手动切换） |
 | 🛑 广告拦截 | 广告域名 | REJECT |

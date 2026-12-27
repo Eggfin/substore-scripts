@@ -34,7 +34,7 @@ test('缺失、重名及空输入不会产生无效默认项，Claude 仅接受�
     const allowed = claudeAllowed.filter((_, i) => mask & (1 << i));
     const config = generate(['other', 'DIRECT', 'GLOBAL', 'Claude', ...allowed.slice().reverse(), ...allowed], true);
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
-    const candidates = [la, dedione, digV, digH, panstarSocks, us].filter(n => allowed.includes(n));
+    const candidates = [us, la, dedione, digV, digH, panstarSocks].filter(n => allowed.includes(n));
     assert.equal(Object.keys(groups).length, candidates.length ? 15 : 14);
     const push = groups['🔔 Apple Push'];
     const auto = groups['🔔 推送故障转移'];

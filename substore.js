@@ -80,8 +80,11 @@ const US_FAILOVER_WHITELIST = [
   HOST_US
 ];
 const usFailoverNodes = existingNodes(US_FAILOVER_WHITELIST);
-// 推送优先使用实测节点，其他候选保持美国白名单顺序。
-const pushNodes = existingNodes([PANSTAR_NODE, ...US_FAILOVER_WHITELIST.filter(n => n !== PANSTAR_NODE)]);
+// 推送优先 Host 美国，其次 Panstar 洛杉矶，其他候选保持美国白名单顺序。
+const pushNodes = existingNodes([
+  HOST_US, PANSTAR_NODE,
+  ...US_FAILOVER_WHITELIST.filter(n => n !== HOST_US && n !== PANSTAR_NODE)
+]);
 const aiNodes = [G.usFailover, ...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
