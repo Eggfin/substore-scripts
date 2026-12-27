@@ -46,7 +46,8 @@
 | Claude | `anthropic.com` 和 Claude 自有域名及其子域名 | 依次为 `Dedione-V-La`、`Digital-V-洛杉矶`、`Digital-H-洛杉矶`、`Panstar-V-洛杉矶`、`Panstar-US-Socks5`、`Host-V-美国`、`Host-V-家宽`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
-| 🔔 Apple Push | APNs 和相关 CDN | 🔔 推送故障转移，可手选节点或 `DIRECT` |
+| 🔔 Apple Push | APNs 和相关 CDN | ⚡ 推送自动优选，可选推送故障转移、`DIRECT` 或任一节点 |
+| ⚡ 推送自动优选 | 全部订阅节点按延迟优选 | 300 秒按需检测，切换容差 80 ms |
 | 🔔 推送故障转移 | 推送专用优先级切换 | 首选 `Host-V-美国`，其次 `Panstar-V-洛杉矶`，其余按美国白名单顺序 |
 | 🎬 Apple TV+ | Apple TV+ 流媒体播放（独立选节点） | 🚀 节点选择（含全部节点，不含 `DIRECT`） |
 | 🍎 苹果服务 | 外区 App Store API / TestFlight 及其他 Apple 服务 | 🚀 节点选择（保留 `DIRECT` 及全部节点手动切换） |
@@ -55,7 +56,9 @@
 
 ### Apple Push
 
-更新订阅后，确认「🔔 Apple Push」选中「🔔 推送故障转移」。该组独立使用原生 `fallback`，沿用美国组的 300 秒按需探测参数。探测只检查网络可用性，无法判断某个 App 的通知是否送达。订阅缺少全部白名单节点时，推送组只提供 `DIRECT`。如果节点存在但全部失效，可手动切到 `DIRECT`。
+「🔔 Apple Push」默认选中「⚡ 推送自动优选」。客户端可能保留此前的选择，更新后如仍显示旧组，请手动选一次自动优选。该组使用 `url-test` 检测全部订阅节点，不包含 `DIRECT`。当前节点健康时，新节点快超过 80 ms 才切换。测速只能反映探测地址的延迟，不能确认应用通知送达。
+
+如需按固定顺序切换，可选择「🔔 推送故障转移」。若订阅缺少全部美国白名单节点，则隐藏此选项，仍可自动优选、手选节点或直连。
 
 规则覆盖 `push.apple.com`、`push.apple.com.cn`、`akadns.net`、含 `apple.com.edgekey.net` 的域名及 9 个 APNs 网段。所有应用共享系统推送连接，CDN 规则也可能匹配其他服务。微信等应用出现通知延迟时，可将「🔔 Apple Push」切到 `DIRECT` 并重连网络。共享脚本同时作用于 Stash 和 Mihomo，系统级推送接管选项仍由客户端控制。
 

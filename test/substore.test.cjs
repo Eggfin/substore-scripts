@@ -32,21 +32,28 @@ test('缺失、重名及空输入不会产生无效默认项，Claude 仅接受�
   assert.throws(() => generate([]), /没有可用节点/);
   for (let mask = 0; mask < (1 << claudeAllowed.length); ++mask) {
     const allowed = claudeAllowed.filter((_, i) => mask & (1 << i));
-    const config = generate(['other', 'DIRECT', 'GLOBAL', 'Claude', ...allowed.slice().reverse(), ...allowed], true);
+    const config = generate(['other', 'DIRECT', 'GLOBAL', 'Claude', '⚡ 推送自动优选', ...allowed.slice().reverse(), ...allowed], true);
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
     const candidates = [us, la, dedione, digV, digH, panstarSocks].filter(n => allowed.includes(n));
-    assert.equal(Object.keys(groups).length, candidates.length ? 15 : 14);
+    assert.equal(Object.keys(groups).length, candidates.length ? 16 : 15);
     const push = groups['🔔 Apple Push'];
-    const auto = groups['🔔 推送故障转移'];
+    const speed = groups['⚡ 推送自动优选'];
+    const fallback = groups['🔔 推送故障转移'];
+    const names = config.proxies.map(p => p.name);
+    assert.equal(speed.type, 'url-test');
+    assert.equal(speed.interval, 300);
+    assert.equal(speed.tolerance, 80);
+    assert.deepEqual(speed.proxies, names);
     assert.equal(push.type, 'select');
-    assert.equal(push['default-selected'], candidates.length ? auto.name : 'DIRECT');
+    assert.equal(push['default-selected'], speed.name);
+    assert.deepEqual(push.proxies, [
+      speed.name, ...(candidates.length ? [fallback.name] : []), 'DIRECT', ...names
+    ]);
     if (candidates.length) {
-      assert.equal(auto.type, 'fallback');
-      assert.deepEqual(auto.proxies, candidates);
-      assert.deepEqual(push.proxies, [auto.name, 'DIRECT', ...candidates]);
+      assert.equal(fallback.type, 'fallback');
+      assert.deepEqual(fallback.proxies, candidates);
     } else {
-      assert.equal(auto, undefined);
-      assert.deepEqual(push.proxies, ['DIRECT']);
+      assert.equal(fallback, undefined);
     }
     assert.equal(groups.ST, undefined);
     assert.deepEqual(groups.GLOBAL.proxies, config.proxies.map(p => p.name));

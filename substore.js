@@ -23,6 +23,7 @@ const G = {
   telegram: "✈️ Telegram",
   youtube: "📺 YouTube",
   push: "🔔 Apple Push",
+  pushSpeed: "⚡ 推送自动优选",
   pushAuto: "🔔 推送故障转移",
   appleTv: "🎬 Apple TV+",
   apple: "🍎 苹果服务",
@@ -143,8 +144,7 @@ config.dns = {
   }
 };
 
-const fallbackOptions = {
-  type: "fallback",
+const healthCheckOptions = {
   url: "http://www.gstatic.com/generate_204",
   interval: 300,
   timeout: 5000,
@@ -163,7 +163,8 @@ config["proxy-groups"] = [
   // 非 Mac/Windows 客户端使用原生优先级故障转移；空白名单显式拒绝，避免 Stash 直连。
   usFailoverNodes.length ? {
     name: G.usFailover,
-    ...fallbackOptions,
+    type: "fallback",
+    ...healthCheckOptions,
     proxies: usFailoverNodes,
     "empty-fallback": "REJECT"
   } : {
@@ -202,17 +203,25 @@ config["proxy-groups"] = [
     type: "select",
     proxies: mediaNodes
   })),
-  // 没有可用候选时仅提供直连，避免生成空的 fallback 组。
+  {
+    name: G.pushSpeed,
+    type: "url-test",
+    ...healthCheckOptions,
+    tolerance: 80,
+    proxies: [...names]
+  },
+  // 白名单为空时省略故障转移，自动优选和手动选择不受影响。
   ...(pushNodes.length ? [{
     name: G.pushAuto,
-    ...fallbackOptions,
+    type: "fallback",
+    ...healthCheckOptions,
     proxies: pushNodes
   }] : []),
   {
     name: G.push,
     type: "select",
-    "default-selected": pushNodes.length ? G.pushAuto : "DIRECT",
-    proxies: pushNodes.length ? [G.pushAuto, "DIRECT", ...pushNodes] : ["DIRECT"]
+    "default-selected": G.pushSpeed,
+    proxies: [G.pushSpeed, ...(pushNodes.length ? [G.pushAuto] : []), "DIRECT", ...names]
   },
   {
     name: G.appleTv,
