@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2026-12-27
+
+- 新增「🔔 Apple Push」和独立的「🔔 推送故障转移」。13 条 APNs 与 CDN 规则优先于通用服务规则。默认优先使用 `Panstar-V-洛杉矶`，保留手动直连。
+
 ## 2026-12-26
 
 - 将 `Panstar-US-Socks5` 加入 `🇺🇸 美国故障转移`、`🤖 AI服务`、`🟢 OpenAI` 和 `Claude` 白名单（紧跟 `Panstar-V-洛杉矶` 之后），并同步更新 `mac/sticky_watchdog.py` 的 `ALLOWED`、回归测试及文档。

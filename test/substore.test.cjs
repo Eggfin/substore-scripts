@@ -34,7 +34,20 @@ test('缺失、重名及空输入不会产生无效默认项，Claude 仅接受�
     const allowed = claudeAllowed.filter((_, i) => mask & (1 << i));
     const config = generate(['other', 'DIRECT', 'GLOBAL', 'Claude', ...allowed.slice().reverse(), ...allowed], true);
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
-    assert.equal(Object.keys(groups).length, 13);
+    const candidates = [la, dedione, digV, digH, panstarSocks, us].filter(n => allowed.includes(n));
+    assert.equal(Object.keys(groups).length, candidates.length ? 15 : 14);
+    const push = groups['🔔 Apple Push'];
+    const auto = groups['🔔 推送故障转移'];
+    assert.equal(push.type, 'select');
+    assert.equal(push['default-selected'], candidates.length ? auto.name : 'DIRECT');
+    if (candidates.length) {
+      assert.equal(auto.type, 'fallback');
+      assert.deepEqual(auto.proxies, candidates);
+      assert.deepEqual(push.proxies, [auto.name, 'DIRECT', ...candidates]);
+    } else {
+      assert.equal(auto, undefined);
+      assert.deepEqual(push.proxies, ['DIRECT']);
+    }
     assert.equal(groups.ST, undefined);
     assert.deepEqual(groups.GLOBAL.proxies, config.proxies.map(p => p.name));
     assert.deepEqual(groups.Claude.proxies, allowed.length ? allowed : ['REJECT']);
@@ -181,4 +194,29 @@ test('Mac 扩展只将美国自动组改为 select，其他配置保持原样', 
   assert.deepEqual(result.dns, config.dns);
   const empty = JSON.parse(JSON.stringify(ctx.main(generate(['Host-H']))));
   assert.deepEqual(empty['proxy-groups'].find(g => g.name === group.name).proxies, ['REJECT']);
+});
+
+test('APNs 的 13 条规则优先于其他服务集、Apple 和 CN，保留局域网直连', () => {
+  const {rules} = generate([la, dedione]);
+  const push = rules.filter(r => r.split(',')[2] === '🔔 Apple Push');
+  assert.deepEqual(push, [
+    'DOMAIN-SUFFIX,push.apple.com,🔔 Apple Push',
+    'IP-CIDR,17.249.0.0/16,🔔 Apple Push,no-resolve',
+    'IP-CIDR,17.252.0.0/16,🔔 Apple Push,no-resolve',
+    'IP-CIDR,17.57.144.0/22,🔔 Apple Push,no-resolve',
+    'IP-CIDR,17.188.128.0/18,🔔 Apple Push,no-resolve',
+    'IP-CIDR,17.188.20.0/23,🔔 Apple Push,no-resolve',
+    'IP-CIDR6,2620:149:a44::/48,🔔 Apple Push,no-resolve',
+    'IP-CIDR6,2403:300:a42::/48,🔔 Apple Push,no-resolve',
+    'IP-CIDR6,2403:300:a51::/48,🔔 Apple Push,no-resolve',
+    'IP-CIDR6,2a01:b740:a42::/48,🔔 Apple Push,no-resolve',
+    'DOMAIN-SUFFIX,push.apple.com.cn,🔔 Apple Push',
+    'DOMAIN-SUFFIX,akadns.net,🔔 Apple Push',
+    'DOMAIN-KEYWORD,apple.com.edgekey.net,🔔 Apple Push',
+  ]);
+  assert.ok(rules.indexOf(push[0]) > rules.indexOf('IP-CIDR6,fe80::/10,DIRECT,no-resolve'));
+  assert.ok(rules.indexOf(push.at(-1)) < rules.findIndex(r => r.startsWith('RULE-SET,')));
+  for (const rule of ['DOMAIN-SUFFIX,apple.com,🍎 苹果服务', 'DOMAIN-SUFFIX,cn,DIRECT']) {
+    assert.ok(rules.indexOf(push.at(-1)) < rules.indexOf(rule));
+  }
 });

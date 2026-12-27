@@ -46,10 +46,18 @@
 | Claude | `anthropic.com` 和 Claude 自有域名及其子域名 | 依次为 `Dedione-V-La`、`Digital-V-洛杉矶`、`Digital-H-洛杉矶`、`Panstar-V-洛杉矶`、`Panstar-US-Socks5`、`Host-V-美国`、`Host-V-家宽`。全部缺失时 `REJECT` |
 | ✈️ Telegram | Telegram | 🚀 节点选择 |
 | 📺 YouTube | YouTube | 🚀 节点选择 |
+| 🔔 Apple Push | APNs 和相关 CDN | 🔔 推送故障转移，可手选节点或 `DIRECT` |
+| 🔔 推送故障转移 | 推送专用优先级切换 | 优先 `Panstar-V-洛杉矶`，其余按美国白名单顺序 |
 | 🎬 Apple TV+ | Apple TV+ 流媒体播放（独立选节点） | 🚀 节点选择（含全部节点，不含 `DIRECT`） |
 | 🍎 苹果服务 | 外区 App Store API / TestFlight 及其他 Apple 服务 | 🚀 节点选择（保留 `DIRECT` 及全部节点手动切换） |
 | 🛑 广告拦截 | 广告域名 | REJECT |
 | 🐟 漏网之鱼 | 未匹配的流量 | 🚀 节点选择 |
+
+### Apple Push
+
+更新订阅后，确认「🔔 Apple Push」选中「🔔 推送故障转移」。该组独立使用原生 `fallback`，沿用美国组的 300 秒按需探测参数。探测只检查网络可用性，无法判断某个 App 的通知是否送达。订阅缺少全部白名单节点时，推送组只提供 `DIRECT`。如果节点存在但全部失效，可手动切到 `DIRECT`。
+
+规则覆盖 `push.apple.com`、`push.apple.com.cn`、`akadns.net`、含 `apple.com.edgekey.net` 的域名及 9 个 APNs 网段。所有应用共享系统推送连接，CDN 规则也可能匹配其他服务。微信等应用出现通知延迟时，可将「🔔 Apple Push」切到 `DIRECT` 并重连网络。共享脚本同时作用于 Stash 和 Mihomo，系统级推送接管选项仍由客户端控制。
 
 ### 美国故障转移
 
@@ -98,7 +106,7 @@
 
 规则从上到下匹配，命中即停止。两条 DoH 上游 IP 规则优先匹配，然后依次处理：
 
-1. 本地和局域网地址直连
+1. 本地和局域网地址直连，随后由「🔔 Apple Push」匹配推送和相关 CDN
 2. 汽水音乐直连
 3. `anthropic.com` 和 Claude 自有域名及其子域名走 Claude
 4. 精确广告主机和共享统计脚本例外

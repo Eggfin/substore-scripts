@@ -22,6 +22,8 @@ const G = {
   claude: "Claude",
   telegram: "✈️ Telegram",
   youtube: "📺 YouTube",
+  push: "🔔 Apple Push",
+  pushAuto: "🔔 推送故障转移",
   appleTv: "🎬 Apple TV+",
   apple: "🍎 苹果服务",
   ads: "🛑 广告拦截",
@@ -78,6 +80,8 @@ const US_FAILOVER_WHITELIST = [
   HOST_US
 ];
 const usFailoverNodes = existingNodes(US_FAILOVER_WHITELIST);
+// 推送优先使用实测节点，其他候选保持美国白名单顺序。
+const pushNodes = existingNodes([PANSTAR_NODE, ...US_FAILOVER_WHITELIST.filter(n => n !== PANSTAR_NODE)]);
 const aiNodes = [G.usFailover, ...existingNodes(aiWhitelist), G.main];
 
 // Telegram / YouTube 排除三个 Host 节点；保留节点选择
@@ -136,6 +140,15 @@ config.dns = {
   }
 };
 
+const fallbackOptions = {
+  type: "fallback",
+  url: "http://www.gstatic.com/generate_204",
+  interval: 300,
+  timeout: 5000,
+  lazy: true,
+  "expected-status": 204
+};
+
 // TUN 和监听端口由客户端控制。
 config["proxy-groups"] = [
   // GLOBAL 仅包含实际代理节点，不包含策略组或内置直连选项。
@@ -147,13 +160,8 @@ config["proxy-groups"] = [
   // 非 Mac/Windows 客户端使用原生优先级故障转移；空白名单显式拒绝，避免 Stash 直连。
   usFailoverNodes.length ? {
     name: G.usFailover,
-    type: "fallback",
+    ...fallbackOptions,
     proxies: usFailoverNodes,
-    url: "http://www.gstatic.com/generate_204",
-    interval: 300,
-    timeout: 5000,
-    lazy: true,
-    "expected-status": 204,
     "empty-fallback": "REJECT"
   } : {
     name: G.usFailover,
@@ -191,6 +199,18 @@ config["proxy-groups"] = [
     type: "select",
     proxies: mediaNodes
   })),
+  // 没有可用候选时仅提供直连，避免生成空的 fallback 组。
+  ...(pushNodes.length ? [{
+    name: G.pushAuto,
+    ...fallbackOptions,
+    proxies: pushNodes
+  }] : []),
+  {
+    name: G.push,
+    type: "select",
+    "default-selected": pushNodes.length ? G.pushAuto : "DIRECT",
+    proxies: pushNodes.length ? [G.pushAuto, "DIRECT", ...pushNodes] : ["DIRECT"]
+  },
   {
     name: G.appleTv,
     type: "select",
@@ -297,6 +317,21 @@ config.rules = [
   "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
   "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
   "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+
+  // APNs 与相关 CDN，优先于通用 Apple、CN 和其他远程规则集。
+  `DOMAIN-SUFFIX,push.apple.com,${G.push}`,
+  `IP-CIDR,17.249.0.0/16,${G.push},no-resolve`,
+  `IP-CIDR,17.252.0.0/16,${G.push},no-resolve`,
+  `IP-CIDR,17.57.144.0/22,${G.push},no-resolve`,
+  `IP-CIDR,17.188.128.0/18,${G.push},no-resolve`,
+  `IP-CIDR,17.188.20.0/23,${G.push},no-resolve`,
+  `IP-CIDR6,2620:149:a44::/48,${G.push},no-resolve`,
+  `IP-CIDR6,2403:300:a42::/48,${G.push},no-resolve`,
+  `IP-CIDR6,2403:300:a51::/48,${G.push},no-resolve`,
+  `IP-CIDR6,2a01:b740:a42::/48,${G.push},no-resolve`,
+  `DOMAIN-SUFFIX,push.apple.com.cn,${G.push}`,
+  `DOMAIN-SUFFIX,akadns.net,${G.push}`,
+  `DOMAIN-KEYWORD,apple.com.edgekey.net,${G.push}`,
 
   // B. 汽水音乐优先直连
   "DOMAIN-SUFFIX,qishui.com,DIRECT",
