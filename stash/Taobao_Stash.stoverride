@@ -1,0 +1,98 @@
+name: 淘宝去广告（杏九 · Stash 适配）
+desc: 基于杏九 2026-12-26 版 Loon 插件，保留原始脚本和默认开关。
+icon: https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.png
+# Source: https://github.com/xingjiu29/Taobao
+# Stash 规则语法适配；REJECT 用于兼容旧版本；TLS 匹配并不等同于 Loon HTTPS。
+# 注意：原始脚本实时从上游更新。尚未在 Stash 实机验证。
+rules:
+  - 'AND,((DOMAIN,guide-acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN,trade-acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN,acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
+  - 'AND,((DOMAIN,waimai-guide.ele.me),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,waimai-guide.ele.me),(PROTOCOL,QUIC)),REJECT'
+  - 'DOMAIN,atoken.m.taobao.com,DIRECT'
+  - 'DOMAIN,ossgw.alicdn.com,DIRECT'
+  - 'DOMAIN,hudong.alicdn.com,DIRECT'
+  - 'DOMAIN-SUFFIX,tanx.com,REJECT'
+  - 'DOMAIN,adashx.m.taobao.com,REJECT'
+  - 'DOMAIN,h-adashx.ut.taobao.com,REJECT'
+  - 'DOMAIN,adashbc.ut.taobao.com,REJECT'
+  - 'DOMAIN,adashxgc.ut.taobao.com,REJECT'
+  - 'DOMAIN,mtl.alibaba-inc.com,REJECT'
+http:
+  mitm:
+    - '*.gds.alibabadns.com'
+    - 'acs.m.taobao.com'
+    - 'guide-acs.m.taobao.com'
+    - 'trade-acs.m.taobao.com'
+    - 'waimai-guide.ele.me'
+    - 'poplayer.template.alibaba.com'
+  url-rewrite:
+    - '^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 - reject'
+    - '^https?:\/\/poplayer\.template\.alibaba\.com\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.auge\.delivery\.private\.popup\.control\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.social\.pop\.get\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.detail\.assistant\.float\.get\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record\/ - reject-dict'
+    - '^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cainiao\.pickup\.xy\.query\.user\.growth\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.cnt\.netflow\.ads\.show\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)\/ - reject-dict'
+    - '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\/ - reject-dict'
+  header-rewrite:
+    - '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ request-replace Accept-Encoding gzip'
+    - '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ request-del available-dictionary'
+    - '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ request-del Available-Dictionary'
+    - '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ request-del x-zstd'
+    - '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ request-del X-Zstd'
+    - '^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?:[^i]|i[^d]|id[^l]|idl[^e]|i$|id$|idl$|$)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) request-replace Accept-Encoding gzip'
+    - '^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?:[^i]|i[^d]|id[^l]|idl[^e]|i$|id$|idl$|$)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) request-del available-dictionary'
+    - '^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?:[^i]|i[^d]|id[^l]|idl[^e]|i$|id$|idl$|$)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) request-del Available-Dictionary'
+    - '^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?:[^i]|i[^d]|id[^l]|idl[^e]|i$|id$|idl$|$)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) request-del x-zstd'
+    - '^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?:[^i]|i[^d]|id[^l]|idl[^e]|i$|id$|idl$|$)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) request-del X-Zstd'
+  script:
+    # 淘宝非首页推荐流0ms拦截
+    - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/'
+      name: xingjiu-taobao
+      type: request
+      require-body: true
+      timeout: 5
+    # 淘宝首页精简
+    - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/'
+      name: xingjiu-taobao
+      type: response
+      require-body: true
+      timeout: 30
+      argument: 'hide_home_icon_bar=true&tab_hide_shangou=false&tab_hide_guobu=true&tab_hide_double12=true&tab_hide_fliggy=true&tab_hide_chuanda=true&tab_hide_jujia=true&tab_hide_meishi=true&tab_hide_shuma=true&tab_hide_xinpin=true&tab_hide_yundong=true&tab_hide_meizhuang=true&tab_hide_huwai=true&tab_hide_muying=true&tab_hide_qiche=true&tab_hide_yuanchandi=true&tab_hide_shepin=true&tab_hide_chaowan=true&tab_hide_shuangdan=true&tab_hide_chongwu=true&tab_hide_chaojilijian=true&tab_hide_shengqianzhou=true&tab_hide_unknown=true&mine_hide_coupon_card=true'
+    # 我的淘宝精简
+    - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/'
+      name: xingjiu-taobao
+      type: response
+      require-body: true
+      timeout: 15
+      argument: 'hide_home_icon_bar=true&tab_hide_shangou=false&tab_hide_guobu=true&tab_hide_double12=true&tab_hide_fliggy=true&tab_hide_chuanda=true&tab_hide_jujia=true&tab_hide_meishi=true&tab_hide_shuma=true&tab_hide_xinpin=true&tab_hide_yundong=true&tab_hide_meizhuang=true&tab_hide_huwai=true&tab_hide_muying=true&tab_hide_qiche=true&tab_hide_yuanchandi=true&tab_hide_shepin=true&tab_hide_chaowan=true&tab_hide_shuangdan=true&tab_hide_chongwu=true&tab_hide_chaojilijian=true&tab_hide_shengqianzhou=true&tab_hide_unknown=true&mine_hide_coupon_card=true'
+    # 淘宝全站去广告与净化
+    - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.(?:detail\.data\.get|newbuy\.data\.(?:adjust|build)|bentley\.plugin\.account\.batch|wireless\.amp\.imba\.sync\.rebase|alimp\.bentley\.msg\.deliver|shot\.resources\.load|upp\.service\.gateway|mp\.ucp\.forward\.gateway|regera\.searchbar\.get)|trade\.order\.build|guge\.guangguang\.redpoint)\/'
+      name: xingjiu-taobao
+      type: response
+      require-body: true
+      timeout: 15
+    # 淘宝闪购精简
+    - match: '^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/'
+      name: xingjiu-taobao
+      type: response
+      require-body: true
+      timeout: 15
+script-providers:
+  xingjiu-taobao:
+    url: https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js
+    interval: 86400
+
