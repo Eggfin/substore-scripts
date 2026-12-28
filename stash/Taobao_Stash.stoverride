@@ -1,17 +1,13 @@
 name: 淘宝去广告（杏九 · Stash 适配）
-desc: 基于杏九 2026-12-26 版 Loon 插件，保留原始脚本和默认开关。
+desc: 基于杏九 2026-12-26 版 Loon 插件，保留原始脚本和默认开关。v2：修复 HTTPS 请求被提前拒绝。
 icon: https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.png
 # Source: https://github.com/xingjiu29/Taobao
-# Stash 规则语法适配；REJECT 用于兼容旧版本；TLS 匹配并不等同于 Loon HTTPS。
+# v2: 移除 4 条误拦截正常 HTTPS 的非 TLS TCP 拒绝规则；保留 QUIC 拦截。
 # 注意：原始脚本实时从上游更新。尚未在 Stash 实机验证。
 rules:
-  - 'AND,((DOMAIN,guide-acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
   - 'AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
-  - 'AND,((DOMAIN,trade-acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
   - 'AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
-  - 'AND,((DOMAIN,acs.m.taobao.com),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
   - 'AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
-  - 'AND,((DOMAIN,waimai-guide.ele.me),(DST-PORT,443),(NETWORK,tcp),(NOT,((PROTOCOL,TLS)))),REJECT'
   - 'AND,((DOMAIN,waimai-guide.ele.me),(PROTOCOL,QUIC)),REJECT'
   - 'DOMAIN,atoken.m.taobao.com,DIRECT'
   - 'DOMAIN,ossgw.alicdn.com,DIRECT'
