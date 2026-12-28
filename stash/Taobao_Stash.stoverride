@@ -1,9 +1,131 @@
 name: 淘宝去广告（杏九 · Stash 适配）
-desc: 基于杏九 2026-12-26 版 Loon 插件，保留原始脚本和默认开关。v2：修复 HTTPS 请求被提前拒绝。
+desc: v3 · 内置 24 项开关（Stash 5.0+）；基于杏九 2026-12-26 版，保留 v2 HTTPS 修复。
 icon: https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.png
 # Source: https://github.com/xingjiu29/Taobao
 # v2: 移除 4 条误拦截正常 HTTPS 的非 TLS TCP 拒绝规则；保留 QUIC 拦截。
 # 注意：原始脚本实时从上游更新。尚未在 Stash 实机验证。
+arguments-version: 1
+arguments:
+  hide_home_icon_bar:
+    type: switch
+    title: '首页-金刚区图标栏'
+    description: '隐藏首页「新人特惠 / 淘宝秒杀 / 领淘金币 / 阿里拍卖」图标栏'
+    default: true
+  tab_hide_shangou:
+    type: switch
+    title: '首页-顶栏-闪购'
+    description: '默认保留「闪购」频道 开启后隐藏'
+    default: false
+  tab_hide_guobu:
+    type: switch
+    title: '首页-顶栏-国补'
+    description: '隐藏顶栏「国补」频道'
+    default: true
+  tab_hide_double12:
+    type: switch
+    title: '首页-顶栏-双12与大促'
+    description: '隐藏顶栏「双12 / 双11 / 大促」频道'
+    default: true
+  tab_hide_fliggy:
+    type: switch
+    title: '首页-顶栏-飞猪'
+    description: '隐藏顶栏「飞猪」频道'
+    default: true
+  tab_hide_chuanda:
+    type: switch
+    title: '首页-顶栏-穿搭'
+    description: '隐藏顶栏「穿搭」频道'
+    default: true
+  tab_hide_jujia:
+    type: switch
+    title: '首页-顶栏-居家'
+    description: '隐藏顶栏「居家」频道'
+    default: true
+  tab_hide_meishi:
+    type: switch
+    title: '首页-顶栏-美食'
+    description: '隐藏顶栏「美食」频道'
+    default: true
+  tab_hide_shuma:
+    type: switch
+    title: '首页-顶栏-数码'
+    description: '隐藏顶栏「数码」频道'
+    default: true
+  tab_hide_xinpin:
+    type: switch
+    title: '首页-顶栏-新品'
+    description: '隐藏顶栏「新品」频道'
+    default: true
+  tab_hide_yundong:
+    type: switch
+    title: '首页-顶栏-运动'
+    description: '隐藏顶栏「运动」频道'
+    default: true
+  tab_hide_meizhuang:
+    type: switch
+    title: '首页-顶栏-美妆'
+    description: '隐藏顶栏「美妆」频道'
+    default: true
+  tab_hide_huwai:
+    type: switch
+    title: '首页-顶栏-户外'
+    description: '隐藏顶栏「户外」频道'
+    default: true
+  tab_hide_muying:
+    type: switch
+    title: '首页-顶栏-母婴'
+    description: '隐藏顶栏「母婴」频道'
+    default: true
+  tab_hide_qiche:
+    type: switch
+    title: '首页-顶栏-汽车'
+    description: '隐藏顶栏「汽车」频道'
+    default: true
+  tab_hide_yuanchandi:
+    type: switch
+    title: '首页-顶栏-原产地'
+    description: '隐藏顶栏「原产地」频道'
+    default: true
+  tab_hide_shepin:
+    type: switch
+    title: '首页-顶栏-奢品'
+    description: '隐藏顶栏「奢品」频道'
+    default: true
+  tab_hide_chaowan:
+    type: switch
+    title: '首页-顶栏-潮玩'
+    description: '隐藏顶栏「潮玩」频道'
+    default: true
+  tab_hide_shuangdan:
+    type: switch
+    title: '首页-顶栏-双旦礼遇'
+    description: '隐藏顶栏「双旦礼遇」频道'
+    default: true
+  tab_hide_chongwu:
+    type: switch
+    title: '首页-顶栏-宠物'
+    description: '隐藏顶栏「宠物」频道'
+    default: true
+  tab_hide_chaojilijian:
+    type: switch
+    title: '首页-顶栏-超级立减'
+    description: '隐藏顶栏「超级立减」频道'
+    default: true
+  tab_hide_shengqianzhou:
+    type: switch
+    title: '首页-顶栏-省钱周'
+    description: '隐藏顶栏「省钱周」频道'
+    default: true
+  tab_hide_unknown:
+    type: switch
+    title: '首页-顶栏-未知新频道'
+    description: '白名单兜底：永久自动屏蔽未来新增的任意未知/大促频道'
+    default: true
+  mine_hide_coupon_card:
+    type: switch
+    title: '我的-领券中心'
+    description: '隐藏我的淘宝「领券中心」卡片'
+    default: true
 rules:
   - 'AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
   - 'AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
@@ -67,14 +189,14 @@ http:
       type: response
       require-body: true
       timeout: 30
-      argument: 'hide_home_icon_bar=true&tab_hide_shangou=false&tab_hide_guobu=true&tab_hide_double12=true&tab_hide_fliggy=true&tab_hide_chuanda=true&tab_hide_jujia=true&tab_hide_meishi=true&tab_hide_shuma=true&tab_hide_xinpin=true&tab_hide_yundong=true&tab_hide_meizhuang=true&tab_hide_huwai=true&tab_hide_muying=true&tab_hide_qiche=true&tab_hide_yuanchandi=true&tab_hide_shepin=true&tab_hide_chaowan=true&tab_hide_shuangdan=true&tab_hide_chongwu=true&tab_hide_chaojilijian=true&tab_hide_shengqianzhou=true&tab_hide_unknown=true&mine_hide_coupon_card=true'
+      argument: 'hide_home_icon_bar=${args.hide_home_icon_bar|json}&tab_hide_shangou=${args.tab_hide_shangou|json}&tab_hide_guobu=${args.tab_hide_guobu|json}&tab_hide_double12=${args.tab_hide_double12|json}&tab_hide_fliggy=${args.tab_hide_fliggy|json}&tab_hide_chuanda=${args.tab_hide_chuanda|json}&tab_hide_jujia=${args.tab_hide_jujia|json}&tab_hide_meishi=${args.tab_hide_meishi|json}&tab_hide_shuma=${args.tab_hide_shuma|json}&tab_hide_xinpin=${args.tab_hide_xinpin|json}&tab_hide_yundong=${args.tab_hide_yundong|json}&tab_hide_meizhuang=${args.tab_hide_meizhuang|json}&tab_hide_huwai=${args.tab_hide_huwai|json}&tab_hide_muying=${args.tab_hide_muying|json}&tab_hide_qiche=${args.tab_hide_qiche|json}&tab_hide_yuanchandi=${args.tab_hide_yuanchandi|json}&tab_hide_shepin=${args.tab_hide_shepin|json}&tab_hide_chaowan=${args.tab_hide_chaowan|json}&tab_hide_shuangdan=${args.tab_hide_shuangdan|json}&tab_hide_chongwu=${args.tab_hide_chongwu|json}&tab_hide_chaojilijian=${args.tab_hide_chaojilijian|json}&tab_hide_shengqianzhou=${args.tab_hide_shengqianzhou|json}&tab_hide_unknown=${args.tab_hide_unknown|json}&mine_hide_coupon_card=${args.mine_hide_coupon_card|json}'
     # 我的淘宝精简
     - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/'
       name: xingjiu-taobao
       type: response
       require-body: true
       timeout: 15
-      argument: 'hide_home_icon_bar=true&tab_hide_shangou=false&tab_hide_guobu=true&tab_hide_double12=true&tab_hide_fliggy=true&tab_hide_chuanda=true&tab_hide_jujia=true&tab_hide_meishi=true&tab_hide_shuma=true&tab_hide_xinpin=true&tab_hide_yundong=true&tab_hide_meizhuang=true&tab_hide_huwai=true&tab_hide_muying=true&tab_hide_qiche=true&tab_hide_yuanchandi=true&tab_hide_shepin=true&tab_hide_chaowan=true&tab_hide_shuangdan=true&tab_hide_chongwu=true&tab_hide_chaojilijian=true&tab_hide_shengqianzhou=true&tab_hide_unknown=true&mine_hide_coupon_card=true'
+      argument: 'hide_home_icon_bar=${args.hide_home_icon_bar|json}&tab_hide_shangou=${args.tab_hide_shangou|json}&tab_hide_guobu=${args.tab_hide_guobu|json}&tab_hide_double12=${args.tab_hide_double12|json}&tab_hide_fliggy=${args.tab_hide_fliggy|json}&tab_hide_chuanda=${args.tab_hide_chuanda|json}&tab_hide_jujia=${args.tab_hide_jujia|json}&tab_hide_meishi=${args.tab_hide_meishi|json}&tab_hide_shuma=${args.tab_hide_shuma|json}&tab_hide_xinpin=${args.tab_hide_xinpin|json}&tab_hide_yundong=${args.tab_hide_yundong|json}&tab_hide_meizhuang=${args.tab_hide_meizhuang|json}&tab_hide_huwai=${args.tab_hide_huwai|json}&tab_hide_muying=${args.tab_hide_muying|json}&tab_hide_qiche=${args.tab_hide_qiche|json}&tab_hide_yuanchandi=${args.tab_hide_yuanchandi|json}&tab_hide_shepin=${args.tab_hide_shepin|json}&tab_hide_chaowan=${args.tab_hide_chaowan|json}&tab_hide_shuangdan=${args.tab_hide_shuangdan|json}&tab_hide_chongwu=${args.tab_hide_chongwu|json}&tab_hide_chaojilijian=${args.tab_hide_chaojilijian|json}&tab_hide_shengqianzhou=${args.tab_hide_shengqianzhou|json}&tab_hide_unknown=${args.tab_hide_unknown|json}&mine_hide_coupon_card=${args.mine_hide_coupon_card|json}'
     # 淘宝全站去广告与净化
     - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.(?:detail\.data\.get|newbuy\.data\.(?:adjust|build)|bentley\.plugin\.account\.batch|wireless\.amp\.imba\.sync\.rebase|alimp\.bentley\.msg\.deliver|shot\.resources\.load|upp\.service\.gateway|mp\.ucp\.forward\.gateway|regera\.searchbar\.get)|trade\.order\.build|guge\.guangguang\.redpoint)\/'
       name: xingjiu-taobao
