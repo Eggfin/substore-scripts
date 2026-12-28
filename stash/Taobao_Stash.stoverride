@@ -1,8 +1,8 @@
 name: 淘宝去广告（杏九 · Stash 适配）
-desc: v3 · 内置 24 项开关（Stash 5.0+）；基于杏九 2026-12-26 版，保留 v2 HTTPS 修复。
+desc: v4 · 24 项原生开关（Stash 5.0+），尝试恢复原版私有协议回退及 AMDC 调度拦截。
 icon: https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.png
 # Source: https://github.com/xingjiu29/Taobao
-# v2: 移除 4 条误拦截正常 HTTPS 的非 TLS TCP 拒绝规则；保留 QUIC 拦截。
+# v4: 仅拒绝已识别为 TCP 且不是 HTTP/TLS 的 443 流量，避免 v1 误拦截。
 # 注意：原始脚本实时从上游更新。尚未在 Stash 实机验证。
 arguments-version: 1
 arguments:
@@ -127,6 +127,10 @@ arguments:
     description: '隐藏我的淘宝「领券中心」卡片'
     default: true
 rules:
+  - 'AND,((DOMAIN,guide-acs.m.taobao.com),(DST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,trade-acs.m.taobao.com),(DST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,acs.m.taobao.com),(DST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,TLS)))),REJECT'
+  - 'AND,((DOMAIN,waimai-guide.ele.me),(DST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTP))),(NOT,((PROTOCOL,TLS)))),REJECT'
   - 'AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
   - 'AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
   - 'AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT'
@@ -141,7 +145,13 @@ rules:
   - 'DOMAIN,adashxgc.ut.taobao.com,REJECT'
   - 'DOMAIN,mtl.alibaba-inc.com,REJECT'
 http:
+  # 只针对原版 AMDC 调度重写的明确主机，避免全局强制 HTTP 引擎。
+  force-http-engine:
+    - 'amdc.m.taobao.com:80'
+    - 'amdc.wapa.taobao.com:80'
   mitm:
+    - 'amdc.m.taobao.com'
+    - 'amdc.wapa.taobao.com'
     - '*.gds.alibabadns.com'
     - 'acs.m.taobao.com'
     - 'guide-acs.m.taobao.com'
